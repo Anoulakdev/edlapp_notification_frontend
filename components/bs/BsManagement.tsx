@@ -69,7 +69,7 @@ export function BsManagement() {
     const checkAuth = async () => {
       try {
         const res = await axiosInstance.get("/auth/me");
-        if ([2, 3, 4].includes(res.data?.roleId)) {
+        if ([2, 3, 4, 9, 10].includes(res.data?.roleId)) {
           setAuthorized(true);
         } else {
           router.replace("/unauthorized");

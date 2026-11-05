@@ -3,7 +3,18 @@
 import { Bell } from "lucide-react";
 import { useState, useEffect } from "react";
 import { cn } from "@/lib/utils";
-import { noticesData } from "./config";
+
+interface NoticeItem {
+  id: number;
+  type: string;
+  icon: React.ElementType;
+  title: string;
+  message: string;
+  time: string;
+  color: string;
+}
+
+const noticesData: NoticeItem[] = [];
 
 export function NotificationsDropdown() {
   const [noticesOpen, setNoticesOpen] = useState(false);
@@ -38,10 +49,12 @@ export function NotificationsDropdown() {
         )}
       >
         <Bell className="w-4 h-4" strokeWidth={2} />
-        <span
-          className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full animate-pulse"
-          style={{ background: "rgb(var(--danger))" }}
-        />
+        {noticesData.length > 0 && (
+          <span
+            className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full animate-pulse"
+            style={{ background: "rgb(var(--danger))" }}
+          />
+        )}
       </button>
 
       {/* Notices Dropdown Menu */}
@@ -69,55 +82,64 @@ export function NotificationsDropdown() {
 
           {/* Notices List */}
           <div className="overflow-y-auto flex-1">
-            {noticesData.map((notice) => {
-              const NoticeIcon = notice.icon;
-              return (
-                <div
-                  key={notice.id}
-                  className="px-4 py-3 border-b transition-all duration-150 cursor-pointer group"
-                  style={{ borderColor: "rgb(var(--border))" }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.background = "rgb(var(--bg))";
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.background = "transparent";
-                  }}
-                >
-                  <div className="flex items-start gap-3">
-                    <div
-                      className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 mt-0.5"
-                      style={{ background: `rgba(${notice.color}, 0.1)` }}
-                    >
-                      <NoticeIcon
-                        className="w-4 h-4"
-                        style={{ color: `rgb(${notice.color})` }}
-                        strokeWidth={2}
-                      />
-                    </div>
-                    <div className="flex-1 min-w-0">
+            {noticesData.length === 0 ? (
+              <div
+                className="px-4 py-8 text-center text-sm"
+                style={{ color: "rgb(var(--text-secondary))" }}
+              >
+                No notifications
+              </div>
+            ) : (
+              noticesData.map((notice) => {
+                const NoticeIcon = notice.icon;
+                return (
+                  <div
+                    key={notice.id}
+                    className="px-4 py-3 border-b transition-all duration-150 cursor-pointer group"
+                    style={{ borderColor: "rgb(var(--border))" }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.background = "rgb(var(--bg))";
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.background = "transparent";
+                    }}
+                  >
+                    <div className="flex items-start gap-3">
                       <div
-                        className="text-sm font-semibold"
-                        style={{ color: "rgb(var(--text-primary))" }}
+                        className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 mt-0.5"
+                        style={{ background: `rgba(${notice.color}, 0.1)` }}
                       >
-                        {notice.title}
+                        <NoticeIcon
+                          className="w-4 h-4"
+                          style={{ color: `rgb(${notice.color})` }}
+                          strokeWidth={2}
+                        />
                       </div>
-                      <div
-                        className="text-xs mt-0.5 line-clamp-2"
-                        style={{ color: "rgb(var(--text-secondary))" }}
-                      >
-                        {notice.message}
-                      </div>
-                      <div
-                        className="text-xs mt-1.5"
-                        style={{ color: "rgb(var(--text-secondary))" }}
-                      >
-                        {notice.time}
+                      <div className="flex-1 min-w-0">
+                        <div
+                          className="text-sm font-semibold"
+                          style={{ color: "rgb(var(--text-primary))" }}
+                        >
+                          {notice.title}
+                        </div>
+                        <div
+                          className="text-xs mt-0.5 line-clamp-2"
+                          style={{ color: "rgb(var(--text-secondary))" }}
+                        >
+                          {notice.message}
+                        </div>
+                        <div
+                          className="text-xs mt-1.5"
+                          style={{ color: "rgb(var(--text-secondary))" }}
+                        >
+                          {notice.time}
+                        </div>
                       </div>
                     </div>
                   </div>
-                </div>
-              );
-            })}
+                );
+              })
+            )}
           </div>
 
           {/* Footer */}

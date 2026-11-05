@@ -19,8 +19,6 @@ import {
   Component,
   CheckSquare,
   AlertCircle,
-  CheckCircle,
-  Info,
   Shield,
   AlertTriangle,
   Zap,
@@ -327,10 +325,12 @@ const ROLE_8_NAV_ITEMS: NavItem[] = [
 
 const ROLE_9_NAV_ITEMS: NavItem[] = [
   { label: "ລາຍການຊຳລະເງິນ", href: "/payment", icon: CreditCard },
+  { label: "ກວດສອບຂໍ້ມູນ BS", href: "/bs", icon: FileSpreadsheet },
 ];
 
 const ROLE_10_NAV_ITEMS: NavItem[] = [
   { label: "ລາຍການຊຳລະເງິນ", href: "/payment", icon: CreditCard },
+  { label: "ກວດສອບຂໍ້ມູນ BS", href: "/bs", icon: FileSpreadsheet },
 ];
 
 const ROLE_11_NAV_ITEMS: NavItem[] = [
@@ -452,42 +452,3 @@ export function useNavItems() {
 
   return { navItems: navItemsState, roleId: roleIdState, loading };
 }
-
-export const noticesData = [
-  {
-    id: 1,
-    type: "warning",
-    icon: AlertCircle,
-    title: "System Update",
-    message: "New server update available",
-    time: "5m ago",
-    color: "245 158 11",
-  },
-  {
-    id: 2,
-    type: "success",
-    icon: CheckCircle,
-    title: "Order Completed",
-    message: "Order #12345 has been shipped",
-    time: "1h ago",
-    color: "34 197 94",
-  },
-  {
-    id: 3,
-    type: "info",
-    icon: Info,
-    title: "New User Signup",
-    message: "5 new users registered today",
-    time: "2h ago",
-    color: "61 109 255",
-  },
-  {
-    id: 4,
-    type: "warning",
-    icon: AlertCircle,
-    title: "Low Inventory",
-    message: "Product ABC123 stock is low",
-    time: "3h ago",
-    color: "239 68 68",
-  },
-];
