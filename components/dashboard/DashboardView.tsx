@@ -44,11 +44,12 @@ interface DashAllResponse {
 export function DashboardView() {
   // Current user state
   const [currentUser, setCurrentUser] = useState<any>(null);
+  const roleId = currentUser?.roleId ? Number(currentUser.roleId) : null;
 
   // Privileged roles allowed to see user metrics: 1, 2, 3, 4
   const isPrivilegedUser = useMemo(() => {
-    return !!(currentUser?.roleId && [1, 2, 3, 4].includes(Number(currentUser.roleId)));
-  }, [currentUser?.roleId]);
+    return !!(roleId && [1, 2, 3, 4].includes(roleId));
+  }, [roleId]);
 
   // Top metric states
   const [userOnlineCount, setUserOnlineCount] = useState<number | null>(null);
@@ -103,7 +104,7 @@ export function DashboardView() {
 
   // 2. Fetch User Online and User All Metrics (Only for Roles 1, 2, 3, 4)
   const fetchUserMetrics = useCallback(async () => {
-    if (!currentUser?.roleId || ![1, 2, 3, 4].includes(Number(currentUser.roleId))) {
+    if (!roleId || ![1, 2, 3, 4].includes(roleId)) {
       return;
     }
     try {
@@ -130,7 +131,7 @@ export function DashboardView() {
     } finally {
       setLoadingMetrics(false);
     }
-  }, [currentUser?.roleId]);
+  }, [roleId]);
 
   useEffect(() => {
     if (isPrivilegedUser) {

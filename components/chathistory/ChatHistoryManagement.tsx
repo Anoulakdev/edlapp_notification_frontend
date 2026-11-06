@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import axiosInstance, { rawBackendUrl } from "@/lib/axiosInstance";
-import { io, Socket } from "socket.io-client";
 import { ChatHistoryList } from "./ChatHistoryList";
 import { ChatHistoryArea } from "./ChatHistoryArea";
 import { Topic, Conversation, Message } from "./types";
@@ -35,7 +34,6 @@ export function ChatHistoryManagement() {
   // Refs
   const chatContainerRef = useRef<HTMLDivElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
-  const socketRef = useRef<Socket | null>(null);
 
   const backendUrl =
     typeof window !== "undefined" && window.location.hostname !== "localhost"
@@ -188,7 +186,7 @@ export function ChatHistoryManagement() {
     } else {
       setMessages([]);
     }
-  }, [selectedConversation?.id, fetchMessages]);
+  }, [selectedConversation, fetchMessages]);
 
   const handleLoadMore = () => {
     if (!loadingMore && hasMore) {

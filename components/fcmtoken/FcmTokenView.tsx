@@ -138,7 +138,7 @@ export default function FcmTokenView() {
         (t.fcmtoken || "").toLowerCase().includes(q)
       );
     });
-  }, [userData?.fcmtokens, searchQuery]);
+  }, [userData, searchQuery]);
 
   const getPlatformColor = (platform: string): "blue" | "green" | "purple" | "gray" => {
     const p = (platform || "").toLowerCase();

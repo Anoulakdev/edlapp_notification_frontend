@@ -407,10 +407,10 @@ export function TurnoffManagement() {
     setEditOpen(true);
   };
 
-  const openAssignVillages = (doc: TurnoffDoc) => {
+  const openAssignVillages = useCallback((doc: TurnoffDoc) => {
     const encrypted = encryptId(doc.id);
     router.push(`/turnoffassign?id=${encrypted}`);
-  };
+  }, [router]);
 
   const openDelete = (doc: TurnoffDoc) => {
     setSelectedDoc(doc);
@@ -440,31 +440,35 @@ export function TurnoffManagement() {
     }
   };
 
-  const handleStatusChange = async (docId: number, statusId: number) => {
-    try {
-      setUpdatingStatusId(docId);
-      await axiosInstance.put(`/turnoffdocs/updatestatus/${docId}`, {
-        turnoffStatusId: Number(statusId),
-      });
-      toast.success("ອັບເດດສະຖານະສຳເລັດ");
-      setDocs((prevDocs) =>
-        prevDocs.map((doc) =>
-          doc.id === docId
-            ? {
-                ...doc,
-                turnoffStatusId: Number(statusId),
-                turnoffStatus: turnoffStatuses.find((s) => s.id === Number(statusId)) || doc.turnoffStatus,
-              }
-            : doc
-        )
-      );
-    } catch (err: any) {
-      console.error("Failed to update status:", err);
-      toast.error(err.response?.data?.message || "ເກີດຂໍ້ຜິດພາດໃນການອັບເດດສະຖານະ");
-    } finally {
-      setUpdatingStatusId(null);
-    }
-  };
+  const handleStatusChange = useCallback(
+    async (docId: number, statusId: number) => {
+      try {
+        setUpdatingStatusId(docId);
+        await axiosInstance.put(`/turnoffdocs/updatestatus/${docId}`, {
+          turnoffStatusId: Number(statusId),
+        });
+        toast.success("ອັບເດດສະຖານະສຳເລັດ");
+        setDocs((prevDocs) =>
+          prevDocs.map((doc) =>
+            doc.id === docId
+              ? {
+                  ...doc,
+                  turnoffStatusId: Number(statusId),
+                  turnoffStatus:
+                    turnoffStatuses.find((s) => s.id === Number(statusId)) || doc.turnoffStatus,
+                }
+              : doc
+          )
+        );
+      } catch (err: any) {
+        console.error("Failed to update status:", err);
+        toast.error(err.response?.data?.message || "ເກີດຂໍ້ຜິດພາດໃນການອັບເດດສະຖານະ");
+      } finally {
+        setUpdatingStatusId(null);
+      }
+    },
+    [turnoffStatuses]
+  );
 
   // Columns definition
   const columns = useMemo<ColumnDef<TurnoffDoc>[]>(
@@ -692,7 +696,14 @@ export function TurnoffManagement() {
         },
       },
     ],
-    [currentUserId, currentUserRoleId, turnoffStatuses, updatingStatusId]
+    [
+      currentUserId,
+      currentUserRoleId,
+      turnoffStatuses,
+      updatingStatusId,
+      handleStatusChange,
+      openAssignVillages,
+    ]
   );
 
   const filteredDocs = useMemo(() => {

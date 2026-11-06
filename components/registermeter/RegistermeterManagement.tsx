@@ -511,6 +511,11 @@ export function RegistermeterManagement() {
     pagination.pageSize,
   ]);
 
+  const fetchDocsRef = useRef(fetchDocs);
+  useEffect(() => {
+    fetchDocsRef.current = fetchDocs;
+  }, [fetchDocs]);
+
   // Real-time Socket.io Connection
   useEffect(() => {
     const socketUrl = getSocketUrl();
@@ -526,7 +531,7 @@ export function RegistermeterManagement() {
     socket.on("registermeterUpdated", (data: { action: string }) => {
       if (data.action === "refresh") {
         const filters = filterRef.current;
-        fetchDocs(
+        fetchDocsRef.current(
           filters.debouncedSearch,
           filters.effectiveProvinceId,
           filters.effectiveDistrictId,
@@ -543,7 +548,7 @@ export function RegistermeterManagement() {
     return () => {
       socket.disconnect();
     };
-  }, [fetchDocs]);
+  }, []);
 
   // Reset Filters handler
   const handleClearFilters = () => {

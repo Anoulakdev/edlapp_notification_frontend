@@ -357,7 +357,7 @@ export function ViewProblemdocModal({ open, onClose, selectedDoc }: ViewProblemd
         viewMapRef.current = null;
       }
     };
-  }, [open, selectedDoc?.id, selectedDoc?.lat, selectedDoc?.lng]);
+  }, [open, selectedDoc?.id, selectedDoc?.lat, selectedDoc?.lng, selectedDoc?.fullName]);
 
   const getStatusBadgeClass = (statusId?: number | null) => {
     if (statusId === 1) {

@@ -141,7 +141,7 @@ export function ChatHistoryArea({
         clearTimeout(t4);
       };
     }
-  }, [selectedConversation?.id, loadingMessages, messages, agentRatings, scrollToBottom]);
+  }, [selectedConversation, loadingMessages, messages, agentRatings, scrollToBottom]);
 
   const handleLoadMore = () => {
     if (chatContainerRef.current) {
@@ -165,7 +165,7 @@ export function ChatHistoryArea({
       }, 150);
       return () => clearTimeout(t);
     }
-  }, [messages]);
+  }, [messages, chatContainerRef]);
 
   const formatSeparatorDate = (dateStr: string | Date) => {
     const mDate = moment(dateStr);

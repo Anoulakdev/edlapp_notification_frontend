@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChevronDown, X } from "lucide-react";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { cn, getSocketUrl } from "@/lib/utils";
 import { useNavItems } from "./config";
 import { io } from "socket.io-client";
@@ -24,23 +24,33 @@ export function Sidebar({ isOpen, onClose, sidebarCollapsed, setSidebarCollapsed
   const pathname = usePathname();
   const { navItems: filteredNavItems, roleId, loading } = useNavItems();
 
-  // Fetch unread count & listen to real-time WebSocket updates
-  useEffect(() => {
-    if (loading) return;
-
-    const hasChat = filteredNavItems.some(
-      (item) => item.href === "/chat" || item.children?.some((c) => c.href === "/chat")
-    );
-    const hasRegisterMeter =
+  const hasChat = useMemo(
+    () =>
+      filteredNavItems.some(
+        (item) => item.href === "/chat" || item.children?.some((c) => c.href === "/chat")
+      ),
+    [filteredNavItems]
+  );
+  const hasRegisterMeter = useMemo(
+    () =>
       (roleId === 2 || roleId === 3 || roleId === 5 || roleId === 6) &&
       filteredNavItems.some(
         (item) => item.href === "/registermeter" || item.children?.some((c) => c.href === "/registermeter")
-      );
-    const hasProblemDoc =
+      ),
+    [roleId, filteredNavItems]
+  );
+  const hasProblemDoc = useMemo(
+    () =>
       (roleId === 5 || roleId === 6) &&
       filteredNavItems.some(
         (item) => item.href === "/problemdoc" || item.children?.some((c) => c.href === "/problemdoc")
-      );
+      ),
+    [roleId, filteredNavItems]
+  );
+
+  // Fetch unread count & listen to real-time WebSocket updates
+  useEffect(() => {
+    if (loading) return;
 
     const socketUrl = getSocketUrl();
 
@@ -90,8 +100,6 @@ export function Sidebar({ isOpen, onClose, sidebarCollapsed, setSidebarCollapsed
               : 0;
         setChatUnreadCount(count);
       });
-    } else {
-      setChatUnreadCount(0);
     }
 
     if (hasRegisterMeter) {
@@ -124,8 +132,6 @@ export function Sidebar({ isOpen, onClose, sidebarCollapsed, setSidebarCollapsed
       meterSocket.on("countMeterUpdated", () => {
         fetchMeterCount();
       });
-    } else {
-      setMeterCount(0);
     }
 
     if (hasProblemDoc) {
@@ -158,8 +164,6 @@ export function Sidebar({ isOpen, onClose, sidebarCollapsed, setSidebarCollapsed
       problemSocket.on("countProblemUpdated", () => {
         fetchProblemCount();
       });
-    } else {
-      setProblemCount(0);
     }
 
     return () => {
@@ -167,7 +171,7 @@ export function Sidebar({ isOpen, onClose, sidebarCollapsed, setSidebarCollapsed
       if (meterSocket) meterSocket.disconnect();
       if (problemSocket) problemSocket.disconnect();
     };
-  }, [filteredNavItems, roleId, loading]);
+  }, [loading, hasChat, hasRegisterMeter, hasProblemDoc]);
 
   // Auto-expand menu groups if a child route is active (only if sidebar is not collapsed)
   useEffect(() => {

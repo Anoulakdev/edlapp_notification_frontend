@@ -50,6 +50,7 @@ export function ChatManagement() {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const chatContainerRef = useRef<HTMLDivElement>(null);
   const socketRef = useRef<Socket | null>(null);
+  const [activeSocket, setActiveSocket] = useState<Socket | null>(null);
   const prevFirstMessageIdRef = useRef<number | string | undefined>(undefined);
   const prevConversationIdRef = useRef<number | string | undefined>(undefined);
 
@@ -200,10 +201,15 @@ export function ChatManagement() {
 
     socket.on("connect", () => {
       console.log("WebSocket connected successfully:", socket.id);
+      setActiveSocket(socket);
       // Re-join topic room on reconnection if topic is selected
       if (selectedTopicRef.current) {
         socket.emit("joinRoom", { topicId: selectedTopicRef.current.id });
       }
+    });
+
+    socket.on("disconnect", () => {
+      setActiveSocket(null);
     });
 
     socket.on("topicUnreadCountUpdate", (data: { topicId: number; unreadCount: number }) => {
@@ -358,6 +364,7 @@ export function ChatManagement() {
     return () => {
       socket.disconnect();
       socketRef.current = null;
+      setActiveSocket(null);
     };
   }, []);
 
@@ -744,7 +751,7 @@ export function ChatManagement() {
           backendUrl={backendUrl}
           onBack={() => setSelectedConversation(null)}
           currentUserId={currentUser?.id}
-          socket={socketRef.current}
+          socket={activeSocket}
         />
       </div>
     </div>

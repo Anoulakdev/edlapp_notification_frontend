@@ -330,18 +330,21 @@ export function UserManagement() {
     }
   };
 
-  const toggleStatus = async (user: User) => {
-    const currentStatus = user.raw?.status; // 'A' or 'C'
-    const nextStatus = currentStatus === "A" ? "C" : "A";
-    try {
-      await axiosInstance.put(`/users/updatestatus/${user.id}?actived=${nextStatus}`);
-      await fetchUsers();
-      toast.success("ປ່ຽນສະຖານະຜູ້ໃຊ້ສຳເລັດ");
-    } catch (err) {
-      console.error("Failed to toggle user status:", err);
-      toast.error("ເກີດຂໍ້ຜິດພາດໃນການປ່ຽນສະຖານະຜູ້ໃຊ້");
-    }
-  };
+  const toggleStatus = useCallback(
+    async (user: User) => {
+      const currentStatus = user.raw?.status; // 'A' or 'C'
+      const nextStatus = currentStatus === "A" ? "C" : "A";
+      try {
+        await axiosInstance.put(`/users/updatestatus/${user.id}?actived=${nextStatus}`);
+        await fetchUsers();
+        toast.success("ປ່ຽນສະຖານະຜູ້ໃຊ້ສຳເລັດ");
+      } catch (err) {
+        console.error("Failed to toggle user status:", err);
+        toast.error("ເກີດຂໍ້ຜິດພາດໃນການປ່ຽນສະຖານະຜູ້ໃຊ້");
+      }
+    },
+    [fetchUsers]
+  );
 
   const handleResetPassword = async () => {
     if (!userToReset) return;
@@ -648,7 +651,7 @@ export function UserManagement() {
         },
       },
     ],
-    [currentUser]
+    [currentUser, toggleStatus, router]
   );
 
   const table = useReactTable({

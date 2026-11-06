@@ -355,10 +355,10 @@ export function CutpowerManagement() {
     setEditOpen(true);
   };
 
-  const openAssignVillages = (doc: CutpowerDoc) => {
+  const openAssignVillages = useCallback((doc: CutpowerDoc) => {
     const encrypted = encryptId(doc.id);
     router.push(`/cutpowerassign?id=${encrypted}`);
-  };
+  }, [router]);
 
   const openDelete = (doc: CutpowerDoc) => {
     setSelectedDoc(doc);
@@ -549,7 +549,7 @@ export function CutpowerManagement() {
         },
       },
     ],
-    [currentUserId, currentUserRoleId]
+    [currentUserId, currentUserRoleId, openAssignVillages]
   );
 
   const filteredDocs = useMemo(() => {

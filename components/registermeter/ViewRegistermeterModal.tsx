@@ -317,7 +317,7 @@ export function ViewRegistermeterModal({ open, onClose, selectedDoc }: ViewRegis
       userMarkerRef.current = null;
       routePolylineRef.current = null;
     };
-  }, [open, loadingDetail, displayDoc?.lat, displayDoc?.lng]);
+  }, [open, loadingDetail, displayDoc?.lat, displayDoc?.lng, displayDoc?.fullName]);
 
   const getStatusBadgeClass = (statusId?: number) => {
     switch (statusId) {

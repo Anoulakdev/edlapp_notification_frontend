@@ -392,10 +392,10 @@ export function EmergencyManagement() {
     setEditOpen(true);
   };
 
-  const openAssignVillages = (doc: EmergencyDoc) => {
+  const openAssignVillages = useCallback((doc: EmergencyDoc) => {
     const encrypted = encryptId(doc.id);
     router.push(`/emergencyassign?id=${encrypted}`);
-  };
+  }, [router]);
 
   const openDelete = (doc: EmergencyDoc) => {
     setSelectedDoc(doc);
@@ -424,31 +424,35 @@ export function EmergencyManagement() {
     }
   };
 
-  const handleStatusChange = async (docId: number, statusId: number) => {
-    try {
-      setUpdatingStatusId(docId);
-      await axiosInstance.put(`/emergencydocs/updatestatus/${docId}`, {
-        emergencyStatusId: Number(statusId),
-      });
-      toast.success("ອັບເດດສະຖານະສຳເລັດ");
-      setDocs((prevDocs) =>
-        prevDocs.map((doc) =>
-          doc.id === docId
-            ? {
-                ...doc,
-                emergencyStatusId: Number(statusId),
-                emergencyStatus: emergencyStatuses.find((s) => s.id === Number(statusId)) || doc.emergencyStatus,
-              }
-            : doc
-        )
-      );
-    } catch (err: any) {
-      console.error("Failed to update status:", err);
-      toast.error(err.response?.data?.message || "ເກີດຂໍ້ຜິດພາດໃນການອັບເດດສະຖານະ");
-    } finally {
-      setUpdatingStatusId(null);
-    }
-  };
+  const handleStatusChange = useCallback(
+    async (docId: number, statusId: number) => {
+      try {
+        setUpdatingStatusId(docId);
+        await axiosInstance.put(`/emergencydocs/updatestatus/${docId}`, {
+          emergencyStatusId: Number(statusId),
+        });
+        toast.success("ອັບເດດສະຖານະສຳເລັດ");
+        setDocs((prevDocs) =>
+          prevDocs.map((doc) =>
+            doc.id === docId
+              ? {
+                  ...doc,
+                  emergencyStatusId: Number(statusId),
+                  emergencyStatus:
+                    emergencyStatuses.find((s) => s.id === Number(statusId)) || doc.emergencyStatus,
+                }
+              : doc
+          )
+        );
+      } catch (err: any) {
+        console.error("Failed to update status:", err);
+        toast.error(err.response?.data?.message || "ເກີດຂໍ້ຜິດພາດໃນການອັບເດດສະຖານະ");
+      } finally {
+        setUpdatingStatusId(null);
+      }
+    },
+    [emergencyStatuses]
+  );
 
   // Columns definition
   const columns = useMemo<ColumnDef<EmergencyDoc>[]>(
@@ -674,7 +678,14 @@ export function EmergencyManagement() {
         },
       },
     ],
-    [currentUserId, currentUserRoleId, emergencyStatuses, updatingStatusId]
+    [
+      currentUserId,
+      currentUserRoleId,
+      emergencyStatuses,
+      updatingStatusId,
+      handleStatusChange,
+      openAssignVillages,
+    ]
   );
 
   const filteredDocs = useMemo(() => {

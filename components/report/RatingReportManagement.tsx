@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import {
   Search,
   Filter,
@@ -96,8 +96,12 @@ export function RatingReportManagement() {
   const [activeTab, setActiveTab] = useState<"data" | "count" | "chatcount">("data");
 
   // Shared Date Filter States
-  const [startDate, setStartDate] = useState<string>("");
-  const [endDate, setEndDate] = useState<string>("");
+  const [startDate, setStartDate] = useState<string>(() =>
+    moment().startOf("month").format("YYYY-MM-DD")
+  );
+  const [endDate, setEndDate] = useState<string>(() =>
+    moment().format("YYYY-MM-DD")
+  );
 
   // Search Filter State for live table filter
   const [searchTerm, setSearchTerm] = useState<string>("");
@@ -121,123 +125,138 @@ export function RatingReportManagement() {
   const [loadingAgentCount, setLoadingAgentCount] = useState<boolean>(false);
   const [hasSearched, setHasSearched] = useState<boolean>(false);
 
-  // Set default dates on mount (Current month)
+  // Fetch Tab 1 (Rating Data)
+  const fetchRatingData = useCallback(
+    async (
+      targetPage = page,
+      targetLimit = limit,
+      sDate = startDate,
+      eDate = endDate
+    ) => {
+      if (!sDate || !eDate) return;
+      setLoadingData(true);
+      try {
+        const res = await axiosInstance.get("/reports/ratingdata", {
+          params: {
+            page: targetPage,
+            limit: targetLimit,
+            startDate: sDate,
+            endDate: eDate,
+          },
+        });
+
+        if (res.data && typeof res.data === "object") {
+          if (Array.isArray(res.data.data)) {
+            setRatingDataList(res.data.data);
+            setTotalData(res.data.total || 0);
+            setTotalPages(res.data.totalPages || 1);
+          } else if (Array.isArray(res.data)) {
+            setRatingDataList(res.data);
+            setTotalData(res.data.length);
+            setTotalPages(1);
+          } else {
+            setRatingDataList([]);
+            setTotalData(0);
+            setTotalPages(1);
+          }
+        }
+      } catch (err) {
+        console.error("Failed to fetch rating data report:", err);
+        toast.error("ບໍ່ສາມາດດຶງຂໍ້ມູນລາຍງານລາຍລະອຽດການປະເມິນໄດ້");
+      } finally {
+        setLoadingData(false);
+      }
+    },
+    [page, limit, startDate, endDate]
+  );
+
+  // Fetch Tab 2 (Rating Count)
+  const fetchRatingCount = useCallback(
+    async (sDate = startDate, eDate = endDate) => {
+      if (!sDate || !eDate) return;
+      setLoadingCount(true);
+      try {
+        const res = await axiosInstance.get("/reports/ratingcount", {
+          params: {
+            startDate: sDate,
+            endDate: eDate,
+          },
+        });
+
+        if (Array.isArray(res.data)) {
+          setRatingCountList(res.data);
+        } else {
+          setRatingCountList([]);
+        }
+      } catch (err) {
+        console.error("Failed to fetch rating count report:", err);
+        toast.error("ບໍ່ສາມາດດຶງຂໍ້ມູນສຫຼຸບຈຳນວນດາວໄດ້");
+      } finally {
+        setLoadingCount(false);
+      }
+    },
+    [startDate, endDate]
+  );
+
+  // Fetch Tab 3 (Agent Chat Count)
+  const fetchAgentChatCount = useCallback(
+    async (sDate = startDate, eDate = endDate) => {
+      if (!sDate || !eDate) return;
+      setLoadingAgentCount(true);
+      try {
+        const res = await axiosInstance.get("/reports/agentcount", {
+          params: {
+            startDate: sDate,
+            endDate: eDate,
+          },
+        });
+
+        if (Array.isArray(res.data)) {
+          setAgentChatCountList(res.data);
+        } else {
+          setAgentChatCountList([]);
+        }
+      } catch (err) {
+        console.error("Failed to fetch agent chat count report:", err);
+        toast.error("ບໍ່ສາມາດດຶງຂໍ້ມູນສະຫຼຸບຈຳນວນການຕອບແຊັດໄດ້");
+      } finally {
+        setLoadingAgentCount(false);
+      }
+    },
+    [startDate, endDate]
+  );
+
+  // Helper to fetch all tabs
+  const fetchBothReports = useCallback(
+    (
+      sDate = startDate,
+      eDate = endDate,
+      targetPage = page,
+      targetLimit = limit
+    ) => {
+      if (!sDate || !eDate) {
+        toast.warning("ກະລຸນາເລືອກ ວັນທີເລີ່ມຕົ້ນ ແລະ ຫາວັນທີ ກ່ອນດຶງລາຍງານ");
+        return;
+      }
+      setHasSearched(true);
+      fetchRatingData(targetPage, targetLimit, sDate, eDate);
+      fetchRatingCount(sDate, eDate);
+      fetchAgentChatCount(sDate, eDate);
+    },
+    [startDate, endDate, page, limit, fetchRatingData, fetchRatingCount, fetchAgentChatCount]
+  );
+
+  const fetchBothReportsRef = useRef(fetchBothReports);
+  useEffect(() => {
+    fetchBothReportsRef.current = fetchBothReports;
+  }, [fetchBothReports]);
+
+  // Load default report on mount (Current month)
   useEffect(() => {
     const start = moment().startOf("month").format("YYYY-MM-DD");
     const end = moment().format("YYYY-MM-DD");
-    setStartDate(start);
-    setEndDate(end);
-    fetchBothReports(start, end, 1, 10);
+    fetchBothReportsRef.current(start, end, 1, 10);
   }, []);
-
-  // Fetch Tab 1 (Rating Data)
-  const fetchRatingData = async (
-    targetPage = page,
-    targetLimit = limit,
-    sDate = startDate,
-    eDate = endDate
-  ) => {
-    if (!sDate || !eDate) return;
-    setLoadingData(true);
-    try {
-      const res = await axiosInstance.get("/reports/ratingdata", {
-        params: {
-          page: targetPage,
-          limit: targetLimit,
-          startDate: sDate,
-          endDate: eDate,
-        },
-      });
-
-      if (res.data && typeof res.data === "object") {
-        if (Array.isArray(res.data.data)) {
-          setRatingDataList(res.data.data);
-          setTotalData(res.data.total || 0);
-          setTotalPages(res.data.totalPages || 1);
-        } else if (Array.isArray(res.data)) {
-          setRatingDataList(res.data);
-          setTotalData(res.data.length);
-          setTotalPages(1);
-        } else {
-          setRatingDataList([]);
-          setTotalData(0);
-          setTotalPages(1);
-        }
-      }
-    } catch (err) {
-      console.error("Failed to fetch rating data report:", err);
-      toast.error("ບໍ່ສາມາດດຶງຂໍ້ມູນລາຍງານລາຍລະອຽດການປະເມິນໄດ້");
-    } finally {
-      setLoadingData(false);
-    }
-  };
-
-  // Fetch Tab 2 (Rating Count)
-  const fetchRatingCount = async (sDate = startDate, eDate = endDate) => {
-    if (!sDate || !eDate) return;
-    setLoadingCount(true);
-    try {
-      const res = await axiosInstance.get("/reports/ratingcount", {
-        params: {
-          startDate: sDate,
-          endDate: eDate,
-        },
-      });
-
-      if (Array.isArray(res.data)) {
-        setRatingCountList(res.data);
-      } else {
-        setRatingCountList([]);
-      }
-    } catch (err) {
-      console.error("Failed to fetch rating count report:", err);
-      toast.error("ບໍ່ສາມາດດຶງຂໍ້ມູນສຫຼຸບຈຳນວນດາວໄດ້");
-    } finally {
-      setLoadingCount(false);
-    }
-  };
-
-  // Fetch Tab 3 (Agent Chat Count)
-  const fetchAgentChatCount = async (sDate = startDate, eDate = endDate) => {
-    if (!sDate || !eDate) return;
-    setLoadingAgentCount(true);
-    try {
-      const res = await axiosInstance.get("/reports/agentcount", {
-        params: {
-          startDate: sDate,
-          endDate: eDate,
-        },
-      });
-
-      if (Array.isArray(res.data)) {
-        setAgentChatCountList(res.data);
-      } else {
-        setAgentChatCountList([]);
-      }
-    } catch (err) {
-      console.error("Failed to fetch agent chat count report:", err);
-      toast.error("ບໍ່ສາມາດດຶງຂໍ້ມູນສະຫຼຸບຈຳນວນການຕອບແຊັດໄດ້");
-    } finally {
-      setLoadingAgentCount(false);
-    }
-  };
-
-  // Helper to fetch all tabs
-  const fetchBothReports = (
-    sDate = startDate,
-    eDate = endDate,
-    targetPage = page,
-    targetLimit = limit
-  ) => {
-    if (!sDate || !eDate) {
-      toast.warning("ກະລຸນາເລືອກ ວັນທີເລີ່ມຕົ້ນ ແລະ ຫາວັນທີ ກ່ອນດຶງລາຍງານ");
-      return;
-    }
-    setHasSearched(true);
-    fetchRatingData(targetPage, targetLimit, sDate, eDate);
-    fetchRatingCount(sDate, eDate);
-    fetchAgentChatCount(sDate, eDate);
-  };
 
   // Handle Quick Date Shortcuts
   const handleQuickDate = (type: "today" | "7days" | "30days" | "month") => {
