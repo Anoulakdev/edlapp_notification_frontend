@@ -68,7 +68,17 @@ export function PaymentDetailModal({
 
   const formatDate = (dateStr: string | null | undefined) => {
     if (!dateStr) return "-";
-    const m = moment(dateStr);
+    if (typeof dateStr === "string" && /^\d{1,2}\/\d{1,2}\/\d{4}/.test(dateStr.trim())) {
+      return dateStr;
+    }
+    const m = moment(dateStr, [
+      "YYYY-MM-DDTHH:mm:ss",
+      "YYYY-MM-DD HH:mm:ss",
+      "YYYY-MM-DD",
+      "DD/MM/YYYY HH:mm:ss",
+      "DD/MM/YYYY HH:mm",
+      moment.ISO_8601,
+    ]);
     return m.isValid() ? m.format("DD/MM/YYYY HH:mm:ss") : dateStr;
   };
 
@@ -232,6 +242,16 @@ export function PaymentDetailModal({
                   <div className="text-sm font-bold text-slate-800 dark:text-slate-200 mt-1">
                     {item.account_name || "-"}
                   </div>
+                  {item.supply_desc && (
+                    <div className="mt-2 pt-2 border-t border-slate-200/60 dark:border-slate-700/50 flex items-center gap-2">
+                      <span className="text-[11px] font-semibold text-slate-400 dark:text-slate-500">
+                        ປະເພດ:
+                      </span>
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-lg text-xs font-semibold bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200/60 dark:border-amber-800/50">
+                        {item.supply_desc}
+                      </span>
+                    </div>
+                  )}
                 </div>
               </div>
 

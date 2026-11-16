@@ -3,6 +3,7 @@ export interface PaymentItem {
   transaction_id: string;
   account_name: string;
   account_no: string;
+  supply_desc?: string | null;
   province_id: number;
   bill_id: number;
   bill_amount: number;

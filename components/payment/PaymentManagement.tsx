@@ -10,6 +10,7 @@ import {
   FileText,
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
   Filter,
   ClipboardList,
   User,
@@ -20,7 +21,6 @@ import {
   RotateCcw,
   X,
   Hash,
-  Clock,
   ArrowUpDown,
   SlidersHorizontal,
   FileSpreadsheet,
@@ -42,22 +42,62 @@ import { KipIcon } from "@/components/ui/KipIcon";
 
 const PAGE_SIZE_OPTIONS = [8, 10, 20, 50, 100];
 
+const getPaymentColumnWidthClass = (colId: string) => {
+  switch (colId) {
+    case "index":
+      return "w-[3%] min-w-[36px] text-center";
+    case "account_no":
+      return "w-[14%] min-w-[125px]";
+    case "supply_desc":
+      return "w-[8%] min-w-[80px]";
+    case "transaction_id":
+      return "w-[10%] min-w-[100px]";
+    case "bank_transaction_id":
+      return "w-[9%] min-w-[90px]";
+    case "bill_month":
+      return "w-[6%] min-w-[65px] text-center";
+    case "paid_amount":
+      return "w-[10%] min-w-[95px]";
+    case "customer_paid":
+      return "w-[12%] min-w-[110px]";
+    case "provider_code":
+      return "w-[6%] min-w-[65px] text-center";
+    case "status":
+      return "w-[7%] min-w-[75px] text-center";
+    case "paid_at":
+      return "w-[8%] min-w-[85px]";
+    case "actions":
+      return "w-[4%] min-w-[36px] text-center";
+    default:
+      return "";
+  }
+};
+
 export function PaymentManagement() {
   const router = useRouter();
   const [items, setItems] = useState<PaymentItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [authorized, setAuthorized] = useState<boolean | null>(null);
   const [currentUser, setCurrentUser] = useState<any>(null);
-  const [branches, setBranches] = useState<{ id: number; name: string; code: string }[]>([]);
+  const [branches, setBranches] = useState<
+    { id: number; name: string; code: string }[]
+  >([]);
   const [selectedBranchId, setSelectedBranchId] = useState<string>("");
 
   // Filters & Pagination State
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
-  const [paymentDateFrom, setPaymentDateFrom] = useState(moment().format("YYYY-MM-DD"));
-  const [paymentDateTo, setPaymentDateTo] = useState(moment().format("YYYY-MM-DD"));
+  const [paymentDateFrom, setPaymentDateFrom] = useState(
+    moment().format("YYYY-MM-DD"),
+  );
+  const [paymentDateTo, setPaymentDateTo] = useState(
+    moment().format("YYYY-MM-DD"),
+  );
   const [status, setStatus] = useState("SUCCESS");
-  const [activeDateQuick, setActiveDateQuick] = useState<"today" | "thisMonth" | "all">("today");
+  const [supplyDesc, setSupplyDesc] = useState("");
+  const [activeDateQuick, setActiveDateQuick] = useState<
+    "today" | "thisMonth" | "all"
+  >("today");
   const [pageIndex, setPageIndex] = useState(0);
   const [pageSize, setPageSize] = useState(8);
   const [totalCount, setTotalCount] = useState(0);
@@ -91,7 +131,9 @@ export function PaymentManagement() {
           setCurrentUser(user);
           if (user?.roleId === 9) {
             try {
-              const branchRes = await axiosInstance.get("/branchs/selectbranch");
+              const branchRes = await axiosInstance.get(
+                "/branchs/selectbranch",
+              );
               setBranches(branchRes.data || []);
             } catch (bErr) {
               console.error("Failed to load branches:", bErr);
@@ -142,6 +184,10 @@ export function PaymentManagement() {
         params.status = status;
       }
 
+      if (supplyDesc) {
+        params.supplyDesc = supplyDesc;
+      }
+
       const res = await axiosInstance.get<PaymentApiResponse>(endpoint, {
         params,
       });
@@ -152,17 +198,17 @@ export function PaymentManagement() {
         setTotalPages(res.data.totalPages || 1);
         setTotalAmount(
           res.data.totalAmount ??
-          res.data.items?.reduce(
-            (acc, curr) => acc + (Number(curr.paid_amount) || 0),
-            0
-          ) ??
-          0
+            res.data.items?.reduce(
+              (acc, curr) => acc + (Number(curr.paid_amount) || 0),
+              0,
+            ) ??
+            0,
         );
       }
     } catch (err: any) {
       console.error("Failed to load payments:", err);
       toast.error(
-        err?.response?.data?.message || "ບໍ່ສາມາດໂຫຼດຂໍ້ມູນການຊຳລະເງິນໄດ້"
+        err?.response?.data?.message || "ບໍ່ສາມາດໂຫຼດຂໍ້ມູນການຊຳລະເງິນໄດ້",
       );
       setItems([]);
     } finally {
@@ -177,6 +223,7 @@ export function PaymentManagement() {
     paymentDateFrom,
     paymentDateTo,
     status,
+    supplyDesc,
   ]);
 
   useEffect(() => {
@@ -200,6 +247,7 @@ export function PaymentManagement() {
     setPaymentDateFrom(today);
     setPaymentDateTo(today);
     setStatus("SUCCESS");
+    setSupplyDesc("");
     setActiveDateQuick("today");
     setPageIndex(0);
   };
@@ -243,12 +291,17 @@ export function PaymentManagement() {
       if (paymentDateFrom) params.paymentDateFrom = paymentDateFrom;
       if (paymentDateTo) params.paymentDateTo = paymentDateTo;
       if (status) params.status = status;
+      if (supplyDesc) params.supplyDesc = supplyDesc;
 
       const res = await axiosInstance.get<PaymentApiResponse>(endpoint, {
         params,
       });
 
-      if (res.data && Array.isArray(res.data.items) && res.data.items.length > 0) {
+      if (
+        res.data &&
+        Array.isArray(res.data.items) &&
+        res.data.items.length > 0
+      ) {
         return res.data.items;
       }
       return items;
@@ -277,27 +330,28 @@ export function PaymentManagement() {
 
       const exportRows = dataToExport.map((d, index) => {
         return {
-          "ລຳດັບ": index + 1,
+          ລຳດັບ: index + 1,
           "ວັນທີ & ເວລາຊຳລະ":
             d.paid_at ||
             (d.created_at
               ? moment(d.created_at).format("DD/MM/YYYY HH:mm:ss")
               : "-"),
-          "ເລກບັນຊີຜູ້ໃຊ້ໄຟ": d.account_no || "-",
-          "ຊື່ເຈົ້າຂອງບັນຊີ": d.account_name || "-",
-          "ຜູ້ດຳເນີນການຊຳລະ": d.customer_paid || "-",
-          "ເບີໂທຜູ້ຊຳລະ": d.customer_phone || "-",
-          "ງວດເດືອນບິນ": d.bill_month || "-",
+          ເລກບັນຊີຜູ້ໃຊ້ໄຟ: d.account_no || "-",
+          ຊື່ເຈົ້າຂອງບັນຊີ: d.account_name || "-",
+          ປະເພດ: d.supply_desc || "-",
+          ຜູ້ດຳເນີນການຊຳລະ: d.customer_paid || "-",
+          ເບີໂທຜູ້ຊຳລະ: d.customer_phone || "-",
+          ງວດເດືອນບິນ: d.bill_month || "-",
           "ເລກບິນ (Bill ID)": d.bill_id ? String(d.bill_id) : "-",
           "ຍອດບິນ (ກີບ)": Number(d.bill_amount) || 0,
           "ຍອດຊຳລະ (ກີບ)": Number(d.paid_amount) || 0,
-          "ຊ່ອງທາງ": d.provider_code || "BCEL",
+          ຊ່ອງທາງ: d.provider_code || "BCEL",
           "Bank Transaction ID": d.bank_transaction_id
             ? String(d.bank_transaction_id)
             : "-",
           "Bank Ticket": d.bank_ticket || d.bank_fccref || "-",
           "EDL Transaction ID": d.transaction_id || "-",
-          "ສະຖານະ": d.status || "SUCCESS",
+          ສະຖານະ: d.status || "SUCCESS",
         };
       });
 
@@ -324,7 +378,7 @@ export function PaymentManagement() {
 
       XLSX.writeFile(workbook, `payment_report_${fileDateSuffix}.xlsx`);
       toast.success(
-        `ສົ່ງອອກ Excel (.xlsx) ສຳເລັດແລ້ວ — ${dataToExport.length} ລາຍການ`
+        `ສົ່ງອອກ Excel (.xlsx) ສຳເລັດແລ້ວ — ${dataToExport.length} ລາຍການ`,
       );
     } catch (err) {
       console.error("Failed to export Excel:", err);
@@ -365,13 +419,14 @@ export function PaymentManagement() {
           endDate={paymentDateTo}
           accountNo={debouncedSearch}
           status={status}
+          supplyDesc={supplyDesc}
           totalAmount={totalAmount}
         />,
-        `payment_report_${fileDateSuffix}.pdf`
+        `payment_report_${fileDateSuffix}.pdf`,
       );
 
       toast.success(
-        `ສົ່ງອອກ PDF (.pdf) ສຳເລັດແລ້ວ — ${dataToExport.length} ລາຍການ`
+        `ສົ່ງອອກ PDF (.pdf) ສຳເລັດແລ້ວ — ${dataToExport.length} ລາຍການ`,
       );
     } catch (err) {
       console.error("Failed to export PDF:", err);
@@ -383,7 +438,10 @@ export function PaymentManagement() {
 
   // Summary stats
   const totalAmountSum = useMemo(() => {
-    return items.reduce((acc, curr) => acc + (Number(curr.paid_amount) || 0), 0);
+    return items.reduce(
+      (acc, curr) => acc + (Number(curr.paid_amount) || 0),
+      0,
+    );
   }, [items]);
 
   // Columns definition
@@ -393,7 +451,7 @@ export function PaymentManagement() {
         id: "index",
         header: "ລຳດັບ",
         cell: ({ row }) => (
-          <span className="w-7 h-7 rounded-xl bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-400 inline-flex items-center justify-center font-bold text-xs border border-slate-200/60 dark:border-slate-700/50 shadow-2xs">
+          <span className="w-6 h-6 rounded-lg bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-400 inline-flex items-center justify-center font-bold text-[11px] border border-slate-200/60 dark:border-slate-700/50 shadow-2xs mx-auto">
             {row.index + 1 + pageIndex * pageSize}
           </span>
         ),
@@ -404,18 +462,36 @@ export function PaymentManagement() {
         cell: ({ row }) => {
           const doc = row.original;
           return (
-            <div className="py-1">
-              <div className="flex items-center gap-2">
-                <span className="text-sm font-bold text-slate-900 dark:text-slate-100 tracking-tight">
+            <div className="py-0.5">
+              <div className="flex items-center gap-1.5">
+                <span className="text-xs font-bold text-slate-900 dark:text-slate-100 font-mono tracking-tight">
                   {doc.account_no || "-"}
                 </span>
               </div>
               <TableTooltip text={doc.account_name || "-"}>
-                <div className="text-xs text-slate-500 dark:text-slate-400 font-medium truncate max-w-[210px] mt-0.5">
+                <div className="text-[11px] text-slate-500 dark:text-slate-400 font-medium whitespace-normal break-words leading-tight mt-0.5">
                   {doc.account_name || "-"}
                 </div>
               </TableTooltip>
             </div>
+          );
+        },
+      },
+      {
+        accessorKey: "supply_desc",
+        header: "ປະເພດ",
+        cell: ({ row }) => {
+          const doc = row.original;
+          return doc.supply_desc ? (
+            <TableTooltip text={doc.supply_desc}>
+              <span className="inline-flex items-center px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200/60 dark:border-amber-800/50 shadow-2xs whitespace-normal">
+                {doc.supply_desc}
+              </span>
+            </TableTooltip>
+          ) : (
+            <span className="text-xs text-slate-400 dark:text-slate-500 font-mono">
+              -
+            </span>
           );
         },
       },
@@ -425,12 +501,12 @@ export function PaymentManagement() {
         cell: ({ row }) => {
           const doc = row.original;
           return (
-            <div className="py-1 flex flex-col items-start gap-1">
-              <span className="inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-mono font-semibold bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 border border-blue-200/60 dark:border-blue-800/50">
+            <div className="py-0.5 flex flex-col items-start gap-0.5">
+              <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-mono font-semibold bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 border border-blue-200/60 dark:border-blue-800/50">
                 {doc.transaction_id || "-"}
               </span>
               {doc.bill_id && (
-                <span className="text-[11px] font-medium text-slate-400 dark:text-slate-500 pl-0.5">
+                <span className="text-[10px] font-medium text-slate-400 dark:text-slate-500 pl-0.5">
                   Bill #{doc.bill_id}
                 </span>
               )}
@@ -444,12 +520,12 @@ export function PaymentManagement() {
         cell: ({ row }) => {
           const doc = row.original;
           return (
-            <div className="py-1">
+            <div className="py-0.5">
               <span className="text-xs font-mono font-bold text-slate-700 dark:text-slate-300 block">
                 {doc.bank_transaction_id || "-"}
               </span>
               {doc.bank_ticket && (
-                <span className="text-[11px] font-mono text-slate-400 dark:text-slate-500 block truncate max-w-[120px]">
+                <span className="text-[10px] font-mono text-slate-400 dark:text-slate-500 block break-all">
                   {doc.bank_ticket}
                 </span>
               )}
@@ -463,11 +539,13 @@ export function PaymentManagement() {
         cell: ({ row }) => {
           const doc = row.original;
           return doc.bill_month ? (
-            <span className="inline-flex items-center px-2.5 py-1 rounded-xl text-xs font-bold bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 border border-indigo-200/60 dark:border-indigo-800/50 shadow-2xs">
+            <span className="inline-flex items-center px-2 py-0.5 rounded-lg text-xs font-bold bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 border border-indigo-200/60 dark:border-indigo-800/50 shadow-2xs">
               {doc.bill_month}
             </span>
           ) : (
-            <span className="text-xs text-slate-400 dark:text-slate-500 font-mono">-</span>
+            <span className="text-xs text-slate-400 dark:text-slate-500 font-mono">
+              -
+            </span>
           );
         },
       },
@@ -477,15 +555,15 @@ export function PaymentManagement() {
         cell: ({ row }) => {
           const doc = row.original;
           return (
-            <div className="py-1">
-              <div className="text-sm font-extrabold text-emerald-600 dark:text-emerald-400 flex items-baseline gap-1">
+            <div className="py-0.5">
+              <div className="text-xs sm:text-sm font-extrabold text-emerald-600 dark:text-emerald-400 flex items-baseline gap-1 whitespace-nowrap">
                 <span>{formatMoney(doc.paid_amount)}</span>
-                <span className="text-[11px] font-semibold text-emerald-600/70 dark:text-emerald-400/70">
+                <span className="text-[10px] font-semibold text-emerald-600/70 dark:text-emerald-400/70">
                   ກີບ
                 </span>
               </div>
-              {doc.bill_amount && (
-                <span className="text-[11px] text-slate-400 dark:text-slate-500 font-medium">
+              {doc.bill_amount !== undefined && doc.bill_amount !== null && (
+                <span className="text-[10px] text-slate-400 dark:text-slate-500 font-medium whitespace-nowrap block">
                   ຍອດບິນ: {formatMoney(doc.bill_amount)}
                 </span>
               )}
@@ -499,20 +577,20 @@ export function PaymentManagement() {
         cell: ({ row }) => {
           const doc = row.original;
           return (
-            <div className="py-1">
-              <div className="text-xs font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
+            <div className="py-0.5">
+              <div className="text-xs font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-1.5 whitespace-normal break-words leading-tight">
                 <User className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                <span className="truncate max-w-[160px]">
-                  {doc.customer_paid || "-"}
-                </span>
+                <span>{doc.customer_paid || "-"}</span>
               </div>
               {doc.customer_phone ? (
-                <div className="text-xs text-slate-500 dark:text-slate-400 font-mono flex items-center gap-1.5 mt-1">
+                <div className="text-[11px] text-slate-500 dark:text-slate-400 font-mono flex items-center gap-1.5 mt-0.5">
                   <Phone className="w-3 h-3 text-slate-400 shrink-0" />
                   <span>{doc.customer_phone}</span>
                 </div>
               ) : (
-                <span className="text-[11px] text-slate-400 mt-1 block">-</span>
+                <span className="text-[10px] text-slate-400 mt-0.5 block">
+                  -
+                </span>
               )}
             </div>
           );
@@ -538,25 +616,31 @@ export function PaymentManagement() {
           const doc = row.original;
           const st = (doc.status || "SUCCESS").toUpperCase();
 
-          let badgeStyles = "bg-slate-500/10 text-slate-600 dark:text-slate-400 border-slate-500/30";
+          let badgeStyles =
+            "bg-slate-500/10 text-slate-600 dark:text-slate-400 border-slate-500/30";
           let dotColor = "bg-slate-400";
           let isPulse = false;
 
           if (st === "SUCCESS") {
-            badgeStyles = "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30";
+            badgeStyles =
+              "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30";
             dotColor = "bg-emerald-500";
             isPulse = true;
           } else if (st === "BANK_SUCCESS") {
-            badgeStyles = "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/30";
+            badgeStyles =
+              "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/30";
             dotColor = "bg-blue-500";
           } else if (st === "EXPIRED") {
-            badgeStyles = "bg-slate-500/10 text-slate-600 dark:text-slate-400 border-slate-500/30";
+            badgeStyles =
+              "bg-slate-500/10 text-slate-600 dark:text-slate-400 border-slate-500/30";
             dotColor = "bg-slate-400";
           } else if (st === "BS_FAILED") {
-            badgeStyles = "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30";
+            badgeStyles =
+              "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30";
             dotColor = "bg-amber-500";
           } else if (st === "BS_PERMANENT_FAILED") {
-            badgeStyles = "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/30";
+            badgeStyles =
+              "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/30";
             dotColor = "bg-rose-500";
           }
 
@@ -565,8 +649,9 @@ export function PaymentManagement() {
               className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border transition-all ${badgeStyles}`}
             >
               <span
-                className={`w-1.5 h-1.5 rounded-full ${dotColor} ${isPulse ? "animate-pulse" : ""
-                  }`}
+                className={`w-1.5 h-1.5 rounded-full ${dotColor} ${
+                  isPulse ? "animate-pulse" : ""
+                }`}
               />
               {doc.status || "SUCCESS"}
             </span>
@@ -578,15 +663,60 @@ export function PaymentManagement() {
         header: "ວັນທີຊຳລະ",
         cell: ({ row }) => {
           const doc = row.original;
+          const rawDate = doc.paid_at || doc.created_at;
+          if (!rawDate) {
+            return <span className="text-xs text-slate-400 font-mono">-</span>;
+          }
+
+          let dateStr = "";
+          let timeStr = "";
+
+          // If rawDate is already formatted as "DD/MM/YYYY HH:mm:ss" or "DD/MM/YYYY HH:mm"
+          if (
+            typeof rawDate === "string" &&
+            /^\d{1,2}\/\d{1,2}\/\d{4}/.test(rawDate.trim())
+          ) {
+            const parts = rawDate.trim().split(" ");
+            dateStr = parts[0];
+            if (parts[1]) {
+              const tParts = parts[1].split(":");
+              timeStr =
+                tParts.length === 2
+                  ? `${tParts[0]}:${tParts[1]}:00`
+                  : parts.slice(1).join(" ");
+            }
+          } else {
+            const m = moment(rawDate, [
+              "YYYY-MM-DDTHH:mm:ss",
+              "YYYY-MM-DD HH:mm:ss",
+              "YYYY-MM-DD",
+              "DD/MM/YYYY HH:mm:ss",
+              "DD/MM/YYYY HH:mm",
+              moment.ISO_8601,
+            ]);
+            if (m.isValid()) {
+              dateStr = m.format("DD/MM/YYYY");
+              timeStr = m.format("HH:mm:ss");
+            } else if (typeof rawDate === "string" && rawDate.includes(" ")) {
+              const parts = rawDate.trim().split(" ");
+              dateStr = parts[0];
+              timeStr = parts.slice(1).join(" ");
+            } else {
+              dateStr = String(rawDate);
+            }
+          }
+
           return (
-            <div className="flex items-center gap-1.5 whitespace-nowrap text-xs font-medium text-slate-600 dark:text-slate-400">
-              <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-              <span>
-                {doc.paid_at ||
-                  (doc.created_at
-                    ? moment(doc.created_at).format("DD/MM/YYYY HH:mm")
-                    : "-")}
-              </span>
+            <div className="py-0.5 flex flex-col items-start gap-0.5 whitespace-nowrap">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200">
+                <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                <span>{dateStr}</span>
+              </div>
+              {timeStr && (
+                <span className="text-[11px] font-mono text-slate-400 dark:text-slate-500 pl-5">
+                  {timeStr}
+                </span>
+              )}
             </div>
           );
         },
@@ -597,11 +727,11 @@ export function PaymentManagement() {
         cell: ({ row }) => {
           const doc = row.original;
           return (
-            <div className="flex items-center gap-1.5 shrink-0">
+            <div className="flex items-center justify-center gap-1.5 shrink-0">
               <ButtonTooltip text="ເບິ່ງລາຍລະອຽດ">
                 <button
                   onClick={() => openDetail(doc)}
-                  className="p-2 rounded-xl text-blue-600 bg-blue-500/10 hover:bg-blue-500/20 active:scale-95 transition-all shadow-2xs"
+                  className="p-1.5 rounded-xl text-blue-600 bg-blue-500/10 hover:bg-blue-500/20 active:scale-95 transition-all shadow-2xs"
                 >
                   <Eye className="w-4 h-4" />
                 </button>
@@ -611,7 +741,7 @@ export function PaymentManagement() {
         },
       },
     ],
-    [pageIndex, pageSize]
+    [pageIndex, pageSize],
   );
 
   const table = useReactTable({
@@ -638,7 +768,7 @@ export function PaymentManagement() {
           totalPages - 4,
           totalPages - 3,
           totalPages - 2,
-          totalPages - 1
+          totalPages - 1,
         );
       } else {
         pages.push(
@@ -648,7 +778,7 @@ export function PaymentManagement() {
           pageIndex,
           pageIndex + 1,
           "...",
-          totalPages - 1
+          totalPages - 1,
         );
       }
     }
@@ -671,7 +801,7 @@ export function PaymentManagement() {
 
   return (
     <div
-      className="max-w-screen-2xl mx-auto px-4 md:px-6 py-8 space-y-6"
+      className="max-w-screen-2xl mx-auto px-4 md:px-6 py-6 sm:py-7 space-y-5"
       style={{ fontFamily: "'Noto Sans Lao', sans-serif" }}
     >
       {/* Header & Title */}
@@ -700,7 +830,9 @@ export function PaymentManagement() {
             title="ສົ່ງອອກ Excel (.xlsx)"
           >
             <FileSpreadsheet className="w-4 h-4 text-emerald-500" />
-            <span>{exportingExcel ? "ກຳລັງສົ່ງອອກ..." : "ສົ່ງອອກ Excel (.xlsx)"}</span>
+            <span>
+              {exportingExcel ? "ກຳລັງສົ່ງອອກ..." : "ສົ່ງອອກ Excel (.xlsx)"}
+            </span>
           </button>
 
           <button
@@ -711,13 +843,15 @@ export function PaymentManagement() {
             title="ສົ່ງອອກ PDF (.pdf)"
           >
             <FileType className="w-4 h-4 text-red-500" />
-            <span>{exportingPdf ? "ກຳລັງສົ່ງອອກ..." : "ສົ່ງອອກ PDF (.pdf)"}</span>
+            <span>
+              {exportingPdf ? "ກຳລັງສົ່ງອອກ..." : "ສົ່ງອອກ PDF (.pdf)"}
+            </span>
           </button>
         </div>
       </div>
 
       {/* Top Stats Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-3.5">
         {/* Card 1: ທຸລະກຳທັງໝົດ */}
         <div
           className="group relative overflow-hidden p-5 sm:p-6 rounded-[26px] sm:rounded-[28px] border shadow-xs transition-all duration-300 hover:shadow-xl hover:-translate-y-0.5"
@@ -857,28 +991,33 @@ export function PaymentManagement() {
               </span>
               <button
                 onClick={() => setQuickDate("today")}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${activeDateQuick === "today" && (paymentDateFrom || paymentDateTo)
-                  ? "bg-brand text-white shadow-sm"
-                  : "bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300"
-                  }`}
+                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                  activeDateQuick === "today" &&
+                  (paymentDateFrom || paymentDateTo)
+                    ? "bg-brand text-white shadow-sm"
+                    : "bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300"
+                }`}
               >
                 ມື້ນີ້
               </button>
               <button
                 onClick={() => setQuickDate("thisMonth")}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${activeDateQuick === "thisMonth" && (paymentDateFrom || paymentDateTo)
-                  ? "bg-brand text-white shadow-sm"
-                  : "bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300"
-                  }`}
+                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                  activeDateQuick === "thisMonth" &&
+                  (paymentDateFrom || paymentDateTo)
+                    ? "bg-brand text-white shadow-sm"
+                    : "bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300"
+                }`}
               >
                 ເດືອນນີ້
               </button>
               <button
                 onClick={() => setQuickDate("all")}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${!paymentDateFrom && !paymentDateTo
-                  ? "bg-brand text-white shadow-sm"
-                  : "bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300"
-                  }`}
+                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                  !paymentDateFrom && !paymentDateTo
+                    ? "bg-brand text-white shadow-sm"
+                    : "bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300"
+                }`}
               >
                 ທັງໝົດ
               </button>
@@ -887,15 +1026,16 @@ export function PaymentManagement() {
                 (currentUser?.roleId === 9 && selectedBranchId) ||
                 paymentDateFrom !== moment().format("YYYY-MM-DD") ||
                 paymentDateTo !== moment().format("YYYY-MM-DD") ||
-                status !== "SUCCESS") && (
-                  <button
-                    onClick={handleResetFilters}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-red-500 bg-red-500/10 hover:bg-red-500/20 active:scale-95 transition-all ml-1 cursor-pointer"
-                  >
-                    <RotateCcw className="w-3.5 h-3.5" />
-                    ລ້າງຕົວກັ່ນຕອງ
-                  </button>
-                )}
+                status !== "SUCCESS" ||
+                supplyDesc) && (
+                <button
+                  onClick={handleResetFilters}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-red-500 bg-red-500/10 hover:bg-red-500/20 active:scale-95 transition-all ml-1 cursor-pointer"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  ລ້າງຕົວກັ່ນຕອງ
+                </button>
+              )}
             </div>
           </div>
 
@@ -909,26 +1049,29 @@ export function PaymentManagement() {
                     <Building className="w-3.5 h-3.5 text-slate-400" />
                     ສາຂາ:
                   </span>
-                  <select
-                    value={selectedBranchId}
-                    onChange={(e) => {
-                      setSelectedBranchId(e.target.value);
-                      setPageIndex(0);
-                    }}
-                    className="px-3 py-1.5 rounded-xl text-xs font-semibold outline-none cursor-pointer transition-all"
-                    style={{
-                      background: "rgb(var(--bg))",
-                      border: "1px solid rgb(var(--border))",
-                      color: "rgb(var(--text-primary))",
-                    }}
-                  >
-                    <option value="">ເລືອກສາຂາທັງໝົດ</option>
-                    {branches.map((b) => (
-                      <option key={b.id} value={b.id.toString()}>
-                        {b.name}
-                      </option>
-                    ))}
-                  </select>
+                  <div className="relative inline-flex items-center">
+                    <select
+                      value={selectedBranchId}
+                      onChange={(e) => {
+                        setSelectedBranchId(e.target.value);
+                        setPageIndex(0);
+                      }}
+                      className="pl-3 pr-8 py-1.5 rounded-xl text-xs font-semibold outline-none cursor-pointer transition-all appearance-none"
+                      style={{
+                        background: "rgb(var(--bg))",
+                        border: "1px solid rgb(var(--border))",
+                        color: "rgb(var(--text-primary))",
+                      }}
+                    >
+                      <option value="">ເລືອກສາຂາທັງໝົດ</option>
+                      {branches.map((b) => (
+                        <option key={b.id} value={b.id.toString()}>
+                          {b.name}
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2.5 pointer-events-none" />
+                  </div>
                 </div>
               )}
 
@@ -974,31 +1117,77 @@ export function PaymentManagement() {
                 />
               </div>
 
+              {/* supplyDesc Select Dropdown (ປິດໄວ້ກ່ອນ ສຳລັບໃຊ້ງານໃນອະນາຄົດ) */}
+              {/*
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                  ປະເພດ:
+                </span>
+                <div className="relative inline-flex items-center">
+                  <select
+                    value={supplyDesc}
+                    onChange={(e) => {
+                      setSupplyDesc(e.target.value);
+                      setPageIndex(0);
+                    }}
+                    className="pl-3 pr-8 py-1.5 rounded-xl text-xs font-semibold outline-none cursor-pointer transition-all appearance-none"
+                    style={{
+                      background: "rgb(var(--bg))",
+                      border: "1px solid rgb(var(--border))",
+                      color: "rgb(var(--text-primary))",
+                    }}
+                  >
+                    <option value="">ປະເພດທັງໝົດ</option>
+                    <option value="ທີ່ຢູ່ອາໄສ">ທີ່ຢູ່ອາໄສ</option>
+                    <option value="ທູດອົງການສາກົນ">ທູດອົງການສາກົນ</option>
+                    <option value="ທຸລະກິດຄ້າຂາຍທົ່ວໄປ">
+                      ທຸລະກິດຄ້າຂາຍທົ່ວໄປ
+                    </option>
+                    <option value="ທຸລະກິດບັນເທີງ">ທຸລະກິດບັນເທີງ</option>
+                    <option value="ອຸດສາຫະກຳ">ອຸດສາຫະກຳ</option>
+                    <option value="ລັດບໍລິຫານ">ລັດບໍລິຫານ</option>
+                    <option value="ກະສິກຳ">ກະສິກຳ</option>
+                    <option value="ໄຟຊົ່ວຄາວ">ໄຟຊົ່ວຄາວ</option>
+                    <option value="ທຸລະກິດສຶກສາແລະກິລາ">
+                      ທຸລະກິດສຶກສາແລະກິລາ
+                    </option>
+                    <option value="ໄຟຟ້າສຳຮອງ">ໄຟຟ້າສຳຮອງ</option>
+                  </select>
+                  <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2.5 pointer-events-none" />
+                </div>
+              </div>
+              */}
+
               {/* Status Select Dropdown */}
               <div className="flex items-center gap-2">
                 <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
                   ສະຖານະ:
                 </span>
-                <select
-                  value={status}
-                  onChange={(e) => {
-                    setStatus(e.target.value);
-                    setPageIndex(0);
-                  }}
-                  className="px-3 py-1.5 rounded-xl text-xs font-semibold outline-none cursor-pointer transition-all"
-                  style={{
-                    background: "rgb(var(--bg))",
-                    border: "1px solid rgb(var(--border))",
-                    color: "rgb(var(--text-primary))",
-                  }}
-                >
-                  <option value="">ສະຖານະທັງໝົດ</option>
-                  <option value="SUCCESS">SUCCESS</option>
-                  <option value="BANK_SUCCESS">BANK_SUCCESS</option>
-                  <option value="EXPIRED">EXPIRED</option>
-                  <option value="BS_FAILED">BS_FAILED</option>
-                  <option value="BS_PERMANENT_FAILED">BS_PERMANENT_FAILED</option>
-                </select>
+                <div className="relative inline-flex items-center">
+                  <select
+                    value={status}
+                    onChange={(e) => {
+                      setStatus(e.target.value);
+                      setPageIndex(0);
+                    }}
+                    className="pl-3 pr-8 py-1.5 rounded-xl text-xs font-semibold outline-none cursor-pointer transition-all appearance-none"
+                    style={{
+                      background: "rgb(var(--bg))",
+                      border: "1px solid rgb(var(--border))",
+                      color: "rgb(var(--text-primary))",
+                    }}
+                  >
+                    <option value="">ສະຖານະທັງໝົດ</option>
+                    <option value="SUCCESS">SUCCESS</option>
+                    <option value="BANK_SUCCESS">BANK_SUCCESS</option>
+                    <option value="EXPIRED">EXPIRED</option>
+                    <option value="BS_FAILED">BS_FAILED</option>
+                    <option value="BS_PERMANENT_FAILED">
+                      BS_PERMANENT_FAILED
+                    </option>
+                  </select>
+                  <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2.5 pointer-events-none" />
+                </div>
               </div>
             </div>
 
@@ -1006,32 +1195,35 @@ export function PaymentManagement() {
               <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">
                 ສະແດງ:
               </span>
-              <select
-                value={pageSize}
-                onChange={(e) => {
-                  setPageSize(Number(e.target.value));
-                  setPageIndex(0);
-                }}
-                className="px-3 py-1.5 rounded-xl text-xs font-semibold outline-none cursor-pointer transition-all"
-                style={{
-                  background: "rgb(var(--bg))",
-                  border: "1px solid rgb(var(--border))",
-                  color: "rgb(var(--text-primary))",
-                }}
-              >
-                {PAGE_SIZE_OPTIONS.map((opt) => (
-                  <option key={opt} value={opt}>
-                    {opt} ລາຍການ / ໜ້າ
-                  </option>
-                ))}
-              </select>
+              <div className="relative inline-flex items-center">
+                <select
+                  value={pageSize}
+                  onChange={(e) => {
+                    setPageSize(Number(e.target.value));
+                    setPageIndex(0);
+                  }}
+                  className="pl-3 pr-8 py-1.5 rounded-xl text-xs font-semibold outline-none cursor-pointer transition-all appearance-none"
+                  style={{
+                    background: "rgb(var(--bg))",
+                    border: "1px solid rgb(var(--border))",
+                    color: "rgb(var(--text-primary))",
+                  }}
+                >
+                  {PAGE_SIZE_OPTIONS.map((opt) => (
+                    <option key={opt} value={opt}>
+                      {opt} ລາຍການ / ໜ້າ
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2.5 pointer-events-none" />
+              </div>
             </div>
           </div>
         </div>
 
         {/* Table layout */}
         <div className="overflow-x-auto scrollbar-thin">
-          <table className="w-full min-w-[950px]">
+          <table className="w-full min-w-full">
             <thead>
               {table.getHeaderGroups().map((headerGroup) => (
                 <tr
@@ -1040,38 +1232,15 @@ export function PaymentManagement() {
                   style={{ background: "rgb(var(--bg))" }}
                 >
                   {headerGroup.headers.map((header) => {
-                    const widthClass =
-                      header.id === "index"
-                        ? "w-[4%] min-w-[50px]"
-                        : header.id === "account_no"
-                          ? "w-[16%] min-w-[160px]"
-                          : header.id === "transaction_id"
-                            ? "w-[13%] min-w-[125px]"
-                            : header.id === "bank_transaction_id"
-                              ? "w-[12%] min-w-[115px]"
-                              : header.id === "bill_month"
-                                ? "w-[9%] min-w-[90px]"
-                                : header.id === "paid_amount"
-                                  ? "w-[12%] min-w-[115px]"
-                                  : header.id === "customer_paid"
-                                    ? "w-[13%] min-w-[125px]"
-                                    : header.id === "provider_code"
-                                      ? "w-[7%] min-w-[80px]"
-                                      : header.id === "status"
-                                        ? "w-[7%] min-w-[85px]"
-                                        : header.id === "paid_at"
-                                          ? "w-[10%] min-w-[115px]"
-                                          : header.id === "actions"
-                                            ? "w-[4%] min-w-[45px]"
-                                            : "";
+                    const widthClass = getPaymentColumnWidthClass(header.id);
                     return (
                       <th
                         key={header.id}
-                        className={`text-left px-6 py-4 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 ${widthClass}`}
+                        className={`px-3 py-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 ${widthClass.includes("text-center") ? "text-center" : "text-left"} ${widthClass}`}
                       >
                         {flexRender(
                           header.column.columnDef.header,
-                          header.getContext()
+                          header.getContext(),
                         )}
                       </th>
                     );
@@ -1082,7 +1251,10 @@ export function PaymentManagement() {
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
               {loading ? (
                 <tr>
-                  <td colSpan={columns.length} className="px-6 py-20 text-center">
+                  <td
+                    colSpan={columns.length}
+                    className="px-6 py-20 text-center"
+                  >
                     <div className="flex flex-col items-center gap-3">
                       <div className="w-10 h-10 border-4 border-blue-600/20 border-t-blue-600 rounded-full animate-spin" />
                       <p className="text-sm font-semibold text-slate-500 dark:text-slate-400">
@@ -1106,7 +1278,8 @@ export function PaymentManagement() {
                           ບໍ່ພົບຂໍ້ມູນການຊຳລະເງິນ
                         </p>
                         <p className="text-xs text-slate-400 dark:text-slate-500 mt-1">
-                          ບໍ່ມີລາຍການທຸລະກຳທີ່ກົງກັບເງື່ອນໄຂ ຫຼື ຊ່ວງວັນທີທີ່ເລືອກ
+                          ບໍ່ມີລາຍການທຸລະກຳທີ່ກົງກັບເງື່ອນໄຂ ຫຼື
+                          ຊ່ວງວັນທີທີ່ເລືອກ
                         </p>
                       </div>
                     </div>
@@ -1119,35 +1292,17 @@ export function PaymentManagement() {
                     className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors"
                   >
                     {row.getVisibleCells().map((cell) => {
-                      const widthClass =
-                        cell.column.id === "index"
-                          ? "w-[4%] min-w-[50px]"
-                          : cell.column.id === "account_no"
-                            ? "w-[16%] min-w-[160px]"
-                            : cell.column.id === "transaction_id"
-                              ? "w-[13%] min-w-[125px]"
-                              : cell.column.id === "bank_transaction_id"
-                                ? "w-[12%] min-w-[115px]"
-                                : cell.column.id === "bill_month"
-                                  ? "w-[9%] min-w-[90px]"
-                                  : cell.column.id === "paid_amount"
-                                    ? "w-[12%] min-w-[115px]"
-                                    : cell.column.id === "customer_paid"
-                                      ? "w-[13%] min-w-[125px]"
-                                      : cell.column.id === "provider_code"
-                                        ? "w-[7%] min-w-[80px]"
-                                        : cell.column.id === "status"
-                                          ? "w-[7%] min-w-[85px]"
-                                          : cell.column.id === "paid_at"
-                                            ? "w-[10%] min-w-[115px]"
-                                            : cell.column.id === "actions"
-                                              ? "w-[4%] min-w-[45px]"
-                                              : "";
+                      const widthClass = getPaymentColumnWidthClass(
+                        cell.column.id,
+                      );
                       return (
-                        <td key={cell.id} className={`px-6 py-4 ${widthClass}`}>
+                        <td
+                          key={cell.id}
+                          className={`px-3 py-2.5 ${widthClass}`}
+                        >
                           {flexRender(
                             cell.column.columnDef.cell,
-                            cell.getContext()
+                            cell.getContext(),
                           )}
                         </td>
                       );
@@ -1166,7 +1321,8 @@ export function PaymentManagement() {
             style={{ borderColor: "rgb(var(--border))" }}
           >
             <span className="text-xs text-slate-500 dark:text-slate-400">
-              ສະແດງ <strong>{startRecord}</strong> - <strong>{endRecord}</strong> ຈາກທັງໝົດ{" "}
+              ສະແດງ <strong>{startRecord}</strong> -{" "}
+              <strong>{endRecord}</strong> ຈາກທັງໝົດ{" "}
               <strong>{totalCount.toLocaleString()}</strong> ລາຍການ
             </span>
 

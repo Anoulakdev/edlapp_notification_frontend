@@ -224,6 +224,7 @@ interface PaymentReportPDFProps {
   endDate?: string;
   accountNo?: string;
   status?: string;
+  supplyDesc?: string;
   totalAmount?: number;
 }
 
@@ -281,6 +282,7 @@ export function PaymentReportPDF({
   endDate,
   accountNo,
   status,
+  supplyDesc,
   totalAmount,
 }: PaymentReportPDFProps) {
   const generatedAt = moment().format("DD/MM/YYYY HH:mm:ss");
@@ -297,7 +299,17 @@ export function PaymentReportPDF({
 
   const formatDate = (dateStr: string | null | undefined) => {
     if (!dateStr) return "-";
-    const m = moment(dateStr);
+    if (typeof dateStr === "string" && /^\d{1,2}\/\d{1,2}\/\d{4}/.test(dateStr.trim())) {
+      return dateStr;
+    }
+    const m = moment(dateStr, [
+      "YYYY-MM-DDTHH:mm:ss",
+      "YYYY-MM-DD HH:mm:ss",
+      "YYYY-MM-DD",
+      "DD/MM/YYYY HH:mm:ss",
+      "DD/MM/YYYY HH:mm",
+      moment.ISO_8601,
+    ]);
     return m.isValid() ? m.format("DD/MM/YYYY HH:mm:ss") : dateStr;
   };
 
@@ -329,6 +341,11 @@ export function PaymentReportPDF({
                   ສະຖານະ: <Text style={styles.metaItemTextBold}>{status}</Text>
                 </Text>
               ) : null}
+              {supplyDesc ? (
+                <Text style={styles.metaItemText}>
+                  ປະເພດ: <Text style={styles.metaItemTextBold}>{supplyDesc}</Text>
+                </Text>
+              ) : null}
             </View>
           </View>
         </View>
@@ -357,31 +374,34 @@ export function PaymentReportPDF({
             <Text style={[styles.tableHeaderCell, styles.textCenter, { width: "3%" }]}>
               #
             </Text>
-            <Text style={[styles.tableHeaderCell, { width: "10%" }]}>
+            <Text style={[styles.tableHeaderCell, { width: "9%" }]}>
               ວັນທີ
             </Text>
             <Text style={[styles.tableHeaderCell, { width: "8.5%" }]}>
               ເລກບັນຊີ
             </Text>
-            <Text style={[styles.tableHeaderCell, { width: "11%" }]}>
+            <Text style={[styles.tableHeaderCell, { width: "10%" }]}>
               ຊື່ເຈົ້າຂອງບັນຊີ
             </Text>
-            <Text style={[styles.tableHeaderCell, { width: "11%" }]}>
+            <Text style={[styles.tableHeaderCell, { width: "8%" }]}>
+              ປະເພດ
+            </Text>
+            <Text style={[styles.tableHeaderCell, { width: "9.5%" }]}>
               ຜູ້ຊຳລະ / ເບີໂທ
             </Text>
-            <Text style={[styles.tableHeaderCell, styles.textCenter, { width: "5.5%" }]}>
+            <Text style={[styles.tableHeaderCell, styles.textCenter, { width: "5%" }]}>
               ບິນເດືອນ
             </Text>
-            <Text style={[styles.tableHeaderCell, styles.textCenter, { width: "5.5%" }]}>
+            <Text style={[styles.tableHeaderCell, styles.textCenter, { width: "5%" }]}>
               ຊ່ອງທາງ
             </Text>
-            <Text style={[styles.tableHeaderCell, { width: "12.5%" }]}>
+            <Text style={[styles.tableHeaderCell, { width: "11%" }]}>
               Tx ID / Bill ID
             </Text>
-            <Text style={[styles.tableHeaderCell, { width: "12%" }]}>
+            <Text style={[styles.tableHeaderCell, { width: "11%" }]}>
               Bank Tx / Ticket
             </Text>
-            <Text style={[styles.tableHeaderCell, styles.textCenter, { width: "9%" }]}>
+            <Text style={[styles.tableHeaderCell, styles.textCenter, { width: "8%" }]}>
               ສະຖານະ
             </Text>
             <Text style={[styles.tableHeaderCell, styles.textRight, { width: "12%" }]}>
@@ -427,7 +447,7 @@ export function PaymentReportPDF({
                   </Text>
 
                   {/* 2. Paid Date */}
-                  <Text style={[styles.tableCell, { width: "10%" }]}>
+                  <Text style={[styles.tableCell, { width: "9%" }]}>
                     {item.paid_at || formatDate(item.created_at)}
                   </Text>
 
@@ -443,12 +463,17 @@ export function PaymentReportPDF({
                   </Text>
 
                   {/* 4. Account Name */}
-                  <Text style={[styles.tableCell, { width: "11%" }]}>
+                  <Text style={[styles.tableCell, { width: "10%" }]}>
                     {item.account_name || "-"}
                   </Text>
 
-                  {/* 5. Customer Paid & Phone */}
-                  <View style={[styles.tableCell, { width: "11%" }]}>
+                  {/* 5. Supply Desc (ປະເພດ) */}
+                  <Text style={[styles.tableCell, { width: "8%" }]}>
+                    {item.supply_desc || "-"}
+                  </Text>
+
+                  {/* 6. Customer Paid & Phone */}
+                  <View style={[styles.tableCell, { width: "9.5%" }]}>
                     <Text style={{ fontSize: 5.8, color: "#0f172a" }}>
                       {item.customer_paid || "-"}
                     </Text>
@@ -457,8 +482,8 @@ export function PaymentReportPDF({
                     ) : null}
                   </View>
 
-                  {/* 6. Bill Month */}
-                  <View style={[styles.tableCell, { width: "5.5%" }]}>
+                  {/* 7. Bill Month */}
+                  <View style={[styles.tableCell, { width: "5%" }]}>
                     {item.bill_month ? (
                       <View style={styles.monthBadge}>
                         <Text style={styles.monthBadgeText}>{item.bill_month}</Text>
@@ -468,8 +493,8 @@ export function PaymentReportPDF({
                     )}
                   </View>
 
-                  {/* 7. Provider Code */}
-                  <View style={[styles.tableCell, { width: "5.5%" }]}>
+                  {/* 8. Provider Code */}
+                  <View style={[styles.tableCell, { width: "5%" }]}>
                     <View style={styles.providerBadge}>
                       <Text style={styles.providerBadgeText}>
                         {item.provider_code || "BCEL"}
@@ -477,8 +502,8 @@ export function PaymentReportPDF({
                     </View>
                   </View>
 
-                  {/* 8. EDL Transaction ID & Bill ID */}
-                  <View style={[styles.tableCell, { width: "12.5%" }]}>
+                  {/* 9. EDL Transaction ID & Bill ID */}
+                  <View style={[styles.tableCell, { width: "11%" }]}>
                     <Text style={styles.codeCell}>
                       <Text style={styles.codeLabel}>Tx: </Text>
                       {item.transaction_id || "-"}
@@ -489,8 +514,8 @@ export function PaymentReportPDF({
                     </Text>
                   </View>
 
-                  {/* 9. Bank Transaction ID & Ticket */}
-                  <View style={[styles.tableCell, { width: "12%" }]}>
+                  {/* 10. Bank Transaction ID & Ticket */}
+                  <View style={[styles.tableCell, { width: "11%" }]}>
                     <Text style={styles.codeCell}>
                       <Text style={styles.codeLabel}>Tx: </Text>
                       {item.bank_transaction_id ? String(item.bank_transaction_id) : "-"}
@@ -501,8 +526,8 @@ export function PaymentReportPDF({
                     </Text>
                   </View>
 
-                  {/* 10. Status */}
-                  <View style={[styles.tableCell, styles.textCenter, { width: "9%" }]}>
+                  {/* 11. Status */}
+                  <View style={[styles.tableCell, styles.textCenter, { width: "8%" }]}>
                     {(() => {
                       const stBadge = getStatusPdfBadge(item.status);
                       return (
