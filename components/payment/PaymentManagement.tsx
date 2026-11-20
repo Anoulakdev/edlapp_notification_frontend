@@ -45,29 +45,29 @@ const PAGE_SIZE_OPTIONS = [8, 10, 20, 50, 100];
 const getPaymentColumnWidthClass = (colId: string) => {
   switch (colId) {
     case "index":
-      return "w-[3%] min-w-[36px] text-center";
+      return "w-[4%] min-w-[36px] text-center";
     case "account_no":
-      return "w-[14%] min-w-[125px]";
+      return "w-[18%] min-w-[150px]";
     case "supply_desc":
-      return "w-[8%] min-w-[80px]";
+      return "w-[10%] min-w-[90px]";
     case "transaction_id":
-      return "w-[10%] min-w-[100px]";
+      return "w-[14%] min-w-[120px]";
     case "bank_transaction_id":
       return "w-[9%] min-w-[90px]";
     case "bill_month":
-      return "w-[6%] min-w-[65px] text-center";
+      return "w-[8%] min-w-[75px] text-center";
     case "paid_amount":
-      return "w-[10%] min-w-[95px]";
+      return "w-[14%] min-w-[110px]";
     case "customer_paid":
       return "w-[12%] min-w-[110px]";
     case "provider_code":
-      return "w-[6%] min-w-[65px] text-center";
+      return "w-[7%] min-w-[70px] text-center";
     case "status":
-      return "w-[7%] min-w-[75px] text-center";
+      return "w-[9%] min-w-[80px] text-center";
     case "paid_at":
-      return "w-[8%] min-w-[85px]";
+      return "w-[11%] min-w-[95px]";
     case "actions":
-      return "w-[4%] min-w-[36px] text-center";
+      return "w-[5%] min-w-[40px] text-center";
     default:
       return "";
   }
@@ -514,6 +514,7 @@ export function PaymentManagement() {
           );
         },
       },
+      /*
       {
         accessorKey: "bank_transaction_id",
         header: "Bank Tx ID",
@@ -533,6 +534,7 @@ export function PaymentManagement() {
           );
         },
       },
+      */
       {
         accessorKey: "bill_month",
         header: "ບິນເດືອນ",
@@ -571,6 +573,7 @@ export function PaymentManagement() {
           );
         },
       },
+      /*
       {
         accessorKey: "customer_paid",
         header: "ຜູ້ຊຳລະ / ເບີໂທ",
@@ -596,6 +599,7 @@ export function PaymentManagement() {
           );
         },
       },
+      */
       {
         accessorKey: "provider_code",
         header: "ຊ່ອງທາງ",
