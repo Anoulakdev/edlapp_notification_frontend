@@ -1,7 +1,18 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { User, Lock, Eye, EyeOff, Bolt, ArrowRight, Shield, Bell, Activity, CheckCircle2 } from "lucide-react";
+import {
+  User,
+  Lock,
+  Eye,
+  EyeOff,
+  Bolt,
+  ArrowRight,
+  Shield,
+  Bell,
+  Activity,
+  CheckCircle2,
+} from "lucide-react";
 import { signInSchema } from "@/schemas/auth";
 import axios from "axios";
 
@@ -10,7 +21,10 @@ export default function SignInView() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [errors, setErrors] = useState<{ username?: string; password?: string }>({});
+  const [errors, setErrors] = useState<{
+    username?: string;
+    password?: string;
+  }>({});
   const [generalError, setGeneralError] = useState("");
   const [checking, setChecking] = useState(true);
   const [rememberMe, setRememberMe] = useState(false);
@@ -37,9 +51,9 @@ export default function SignInView() {
           } else if (roleId === 8) {
             window.location.href = "/activity";
           } else if (roleId === 9) {
-            window.location.href = "/payment";
+            window.location.href = "/dashpayment";
           } else if (roleId === 10) {
-            window.location.href = "/payment";
+            window.location.href = "/dashpayment";
           } else if (roleId === 11) {
             window.location.href = "/userapp";
           } else {
@@ -117,9 +131,9 @@ export default function SignInView() {
         } else if (roleId === 8) {
           window.location.href = "/activity";
         } else if (roleId === 9) {
-          window.location.href = "/payment";
+          window.location.href = "/dashpayment";
         } else if (roleId === 10) {
-          window.location.href = "/payment";
+          window.location.href = "/dashpayment";
         } else if (roleId === 11) {
           window.location.href = "/userapp";
         } else {
@@ -128,12 +142,15 @@ export default function SignInView() {
           } catch (err) {
             console.error("Logout error:", err);
           }
-          setGeneralError("ບັນຊີຂອງທ່ານບໍ່ມີສິດເຂົ້າໃຊ້ງານລະບົບເວັບໄຊ້, ກະລຸນາເຂົ້າໃຊ້ງານຜ່ານແອັບພລິເຄຊັນເທິງມືຖື");
+          setGeneralError(
+            "ບັນຊີຂອງທ່ານບໍ່ມີສິດເຂົ້າໃຊ້ງານລະບົບເວັບໄຊ້, ກະລຸນາເຂົ້າໃຊ້ງານຜ່ານແອັບພລິເຄຊັນເທິງມືຖື",
+          );
         }
       }
     } catch (error: any) {
       console.error(error);
-      const errMsg = error.response?.data?.message || "ເກີດຂໍ້ຜິດພາດໃນການເຊື່ອມຕໍ່ຫາລະບົບ";
+      const errMsg =
+        error.response?.data?.message || "ເກີດຂໍ້ຜິດພາດໃນການເຊື່ອມຕໍ່ຫາລະບົບ";
       setGeneralError(errMsg);
     } finally {
       setLoading(false);
@@ -142,10 +159,15 @@ export default function SignInView() {
 
   if (checking) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-slate-50 dark:bg-slate-950" style={{ fontFamily: "'Noto Sans Lao', sans-serif" }}>
+      <div
+        className="flex items-center justify-center min-h-screen bg-slate-50 dark:bg-slate-950"
+        style={{ fontFamily: "'Noto Sans Lao', sans-serif" }}
+      >
         <div className="flex flex-col items-center gap-3">
           <div className="w-10 h-10 border-4 border-blue-600/30 border-t-blue-600 rounded-full animate-spin" />
-          <p className="text-sm font-semibold text-slate-500 dark:text-slate-400">ກຳລັງກວດສອບສິດການເຂົ້າໃຊ້...</p>
+          <p className="text-sm font-semibold text-slate-500 dark:text-slate-400">
+            ກຳລັງກວດສອບສິດການເຂົ້າໃຊ້...
+          </p>
         </div>
       </div>
     );
@@ -153,7 +175,6 @@ export default function SignInView() {
 
   return (
     <div className="lao-font-container relative flex items-center justify-center min-h-screen py-12 px-4 sm:px-6 overflow-hidden login-page-bg">
-
       {/* Background Embedded Styles */}
       <style>{`
         .lao-font-container, .lao-font-container * {
@@ -285,7 +306,7 @@ export default function SignInView() {
             linear-gradient(to right, rgba(59, 130, 246, 0.04) 1px, transparent 0),
             linear-gradient(to bottom, rgba(59, 130, 246, 0.04) 1px, transparent 0)
           `,
-          backgroundSize: '32px 32px, 32px 32px'
+          backgroundSize: "32px 32px, 32px 32px",
         }}
       />
 
@@ -295,17 +316,23 @@ export default function SignInView() {
           backdropFilter: "blur(20px)",
           WebkitBackdropFilter: "blur(20px)",
           borderColor: "rgba(var(--border), 0.7)",
-          boxShadow: "0 25px 60px -15px rgba(0, 0, 0, 0.15), 0 0 40px -10px rgba(29, 78, 216, 0.05)",
+          boxShadow:
+            "0 25px 60px -15px rgba(0, 0, 0, 0.15), 0 0 40px -10px rgba(29, 78, 216, 0.05)",
         }}
       >
         {/* Visual Side (Hidden on Mobile) */}
         <div className="hidden lg:flex lg:w-1/2 relative flex-col justify-between p-12 overflow-hidden select-none">
-
           {/* Flowing Rich Mesh Gradient Background (EDL Electric Blue / Cyan) */}
           <div className="absolute inset-0 z-0 bg-gradient-to-br from-blue-900 via-blue-800 to-cyan-900 opacity-95 animate-gradient-bg" />
 
           {/* Subtle Grid overlay for power grid theme */}
-          <div className="absolute inset-0 z-0 mix-blend-overlay opacity-15" style={{ backgroundImage: "url('data:image/svg+xml,%3Csvg width=\"30\" height=\"30\" viewBox=\"0 0 30 30\" xmlns=\"http://www.w3.org/2000/svg\"%3E%3Cpath d=\"M15 0L15 30M0 15L30 15\" fill=\"none\" stroke=\"%23ffffff\" stroke-width=\"1\" stroke-opacity=\"0.3\"/%3E%3C/svg%3E')" }} />
+          <div
+            className="absolute inset-0 z-0 mix-blend-overlay opacity-15"
+            style={{
+              backgroundImage:
+                'url(\'data:image/svg+xml,%3Csvg width="30" height="30" viewBox="0 0 30 30" xmlns="http://www.w3.org/2000/svg"%3E%3Cpath d="M15 0L15 30M0 15L30 15" fill="none" stroke="%23ffffff" stroke-width="1" stroke-opacity="0.3"/%3E%3C/svg%3E\')',
+            }}
+          />
 
           {/* Decorative soft glowing light in the center */}
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-72 h-72 bg-cyan-400/20 rounded-full blur-3xl pointer-events-none" />
@@ -313,7 +340,11 @@ export default function SignInView() {
           {/* Top Brand Logo - EDL Corporate style */}
           <div className="relative z-10 flex items-center gap-4">
             <div className="w-14 h-14 animate-float shrink-0 flex items-center justify-center">
-              <img src="/icon.png" alt="EDL Logo" className="w-full h-full object-contain" />
+              <img
+                src="/icon.png"
+                alt="EDL Logo"
+                className="w-full h-full object-contain"
+              />
             </div>
             <div className="flex flex-col justify-center min-w-0">
               <span className="text-2xl font-black text-white tracking-tight leading-tight whitespace-nowrap">
@@ -335,7 +366,8 @@ export default function SignInView() {
               ບໍລິການຄຸ້ມຄອງ ແລະ ສົ່ງແຈ້ງເຕືອນຂ່າວສານໄຟຟ້າແບບຄົບວົງຈອນ
             </h2>
             <p className="text-sm text-white/80 font-medium leading-relaxed max-w-sm">
-              ລະບົບຈັດການຂໍ້ມູນ, ຕິດຕາມການບໍລິການລູກຄ້າ ແລະ ສົ່ງແຈ້ງເຕືອນແບບທັນເຫດການ ຜ່ານແອັບພລິເຄຊັນມືຖື.
+              ລະບົບຈັດການຂໍ້ມູນ, ຕິດຕາມການບໍລິການລູກຄ້າ ແລະ
+              ສົ່ງແຈ້ງເຕືອນແບບທັນເຫດການ ຜ່ານແອັບພລິເຄຊັນມືຖື.
             </p>
           </div>
 
@@ -343,16 +375,20 @@ export default function SignInView() {
           <div className="relative z-10 mt-auto flex flex-col gap-4">
             {/* Micro-badges */}
             <div className="flex items-center gap-4 text-xs text-white/60 font-semibold pl-1">
-              <span className="flex items-center gap-1.5"><Shield className="w-3.5 h-3.5 text-cyan-300" /> ຄວາມປອດໄພສູງ</span>
+              <span className="flex items-center gap-1.5">
+                <Shield className="w-3.5 h-3.5 text-cyan-300" /> ຄວາມປອດໄພສູງ
+              </span>
               <span className="w-1.5 h-1.5 rounded-full bg-white/20" />
-              <span className="flex items-center gap-1.5"><Activity className="w-3.5 h-3.5 text-cyan-300" /> ລາຍງານ Real-time</span>
+              <span className="flex items-center gap-1.5">
+                <Activity className="w-3.5 h-3.5 text-cyan-300" /> ລາຍງານ
+                Real-time
+              </span>
             </div>
           </div>
         </div>
 
         {/* Form Side */}
         <div className="w-full lg:w-1/2 p-8 sm:p-12 lg:p-16 flex flex-col justify-center bg-transparent relative">
-
           {/* Decorative glowing gradient behind the form */}
           <div className="absolute inset-0 pointer-events-none overflow-hidden rounded-r-[2rem] z-0">
             <div className="absolute -top-12 -right-12 w-80 h-80 rounded-full bg-gradient-to-br from-blue-500/10 via-cyan-400/5 to-transparent blur-3xl animate-pulse duration-10000" />
@@ -365,17 +401,26 @@ export default function SignInView() {
               <h1 className="text-3xl font-black mb-3 tracking-tight text-blue-800 dark:text-cyan-400 py-1 leading-normal">
                 ເຂົ້າສູ່ລະບົບ
               </h1>
-              <p className="text-sm font-medium" style={{ color: "rgb(var(--text-secondary))" }}>
+              <p
+                className="text-sm font-medium"
+                style={{ color: "rgb(var(--text-secondary))" }}
+              >
                 ປ້ອນຂໍ້ມູນຜູ້ໃຊ້ຂອງທ່ານເພື່ອເຂົ້າສູ່ລະບົບ
               </p>
             </div>
 
             {/* Login Form */}
-            <form onSubmit={handleSubmit} className="space-y-6 animate-fade-in-up delay-200">
-
+            <form
+              onSubmit={handleSubmit}
+              className="space-y-6 animate-fade-in-up delay-200"
+            >
               {/* Username Input */}
               <div>
-                <label htmlFor="signin-username" className="block text-xs font-bold uppercase tracking-wider mb-2.5 transition-colors" style={{ color: "rgb(var(--text-secondary))" }}>
+                <label
+                  htmlFor="signin-username"
+                  className="block text-xs font-bold uppercase tracking-wider mb-2.5 transition-colors"
+                  style={{ color: "rgb(var(--text-secondary))" }}
+                >
                   ຊື່ຜູ້ໃຊ້
                 </label>
                 <div className="relative group">
@@ -390,17 +435,21 @@ export default function SignInView() {
                     value={username}
                     onChange={(e) => {
                       setUsername(e.target.value);
-                      if (errors.username) setErrors((prev) => ({ ...prev, username: undefined }));
+                      if (errors.username)
+                        setErrors((prev) => ({ ...prev, username: undefined }));
                     }}
                     className="block w-full pl-11 pr-3 py-3 rounded-xl text-sm transition-all duration-300 outline-none bg-slate-500/5 focus:bg-transparent border shadow-inner"
                     style={{
-                      borderColor: errors.username ? "rgb(var(--danger))" : "rgba(var(--border), 0.7)",
+                      borderColor: errors.username
+                        ? "rgb(var(--danger))"
+                        : "rgba(var(--border), 0.7)",
                       color: "rgb(var(--text-primary))",
                     }}
                     onFocus={(e) => {
                       if (!errors.username) {
                         e.target.style.borderColor = "rgb(29, 78, 216)";
-                        e.target.style.boxShadow = "0 0 0 4px rgba(29, 78, 216, 0.15)";
+                        e.target.style.boxShadow =
+                          "0 0 0 4px rgba(29, 78, 216, 0.15)";
                       }
                     }}
                     onBlur={(e) => {
@@ -411,13 +460,24 @@ export default function SignInView() {
                     }}
                   />
                 </div>
-                {errors.username && <p className="text-xs mt-1.5 font-semibold animate-slide-down" style={{ color: "rgb(var(--danger))" }}>{errors.username}</p>}
+                {errors.username && (
+                  <p
+                    className="text-xs mt-1.5 font-semibold animate-slide-down"
+                    style={{ color: "rgb(var(--danger))" }}
+                  >
+                    {errors.username}
+                  </p>
+                )}
               </div>
 
               {/* Password Input */}
               <div>
                 <div className="flex items-center justify-between mb-2.5">
-                  <label htmlFor="signin-password" className="text-xs font-bold uppercase tracking-wider transition-colors" style={{ color: "rgb(var(--text-secondary))" }}>
+                  <label
+                    htmlFor="signin-password"
+                    className="text-xs font-bold uppercase tracking-wider transition-colors"
+                    style={{ color: "rgb(var(--text-secondary))" }}
+                  >
                     ລະຫັດຜ່ານ
                   </label>
                 </div>
@@ -433,17 +493,21 @@ export default function SignInView() {
                     value={password}
                     onChange={(e) => {
                       setPassword(e.target.value);
-                      if (errors.password) setErrors((prev) => ({ ...prev, password: undefined }));
+                      if (errors.password)
+                        setErrors((prev) => ({ ...prev, password: undefined }));
                     }}
                     className="block w-full pl-11 pr-11 py-3 rounded-xl text-sm transition-all duration-300 outline-none bg-slate-500/5 focus:bg-transparent border shadow-inner"
                     style={{
-                      borderColor: errors.password ? "rgb(var(--danger))" : "rgba(var(--border), 0.7)",
+                      borderColor: errors.password
+                        ? "rgb(var(--danger))"
+                        : "rgba(var(--border), 0.7)",
                       color: "rgb(var(--text-primary))",
                     }}
                     onFocus={(e) => {
                       if (!errors.password) {
                         e.target.style.borderColor = "rgb(29, 78, 216)";
-                        e.target.style.boxShadow = "0 0 0 4px rgba(29, 78, 216, 0.15)";
+                        e.target.style.boxShadow =
+                          "0 0 0 4px rgba(29, 78, 216, 0.15)";
                       }
                     }}
                     onBlur={(e) => {
@@ -458,10 +522,21 @@ export default function SignInView() {
                     onClick={() => setShowPassword(!showPassword)}
                     className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-gray-400 hover:text-blue-500 dark:hover:text-blue-400 transition-colors"
                   >
-                    {showPassword ? <EyeOff className="w-4.5 h-4.5" /> : <Eye className="w-4.5 h-4.5" />}
+                    {showPassword ? (
+                      <EyeOff className="w-4.5 h-4.5" />
+                    ) : (
+                      <Eye className="w-4.5 h-4.5" />
+                    )}
                   </button>
                 </div>
-                {errors.password && <p className="text-xs mt-1.5 font-semibold animate-slide-down" style={{ color: "rgb(var(--danger))" }}>{errors.password}</p>}
+                {errors.password && (
+                  <p
+                    className="text-xs mt-1.5 font-semibold animate-slide-down"
+                    style={{ color: "rgb(var(--danger))" }}
+                  >
+                    {errors.password}
+                  </p>
+                )}
               </div>
 
               {/* Remember Me Checkbox */}
@@ -474,12 +549,28 @@ export default function SignInView() {
                       checked={rememberMe}
                       onChange={(e) => setRememberMe(e.target.checked)}
                     />
-                    <div className="w-5 h-5 rounded border-2 transition-all duration-300 peer-checked:bg-blue-600 peer-checked:border-blue-600 group-hover:border-blue-500" style={{ borderColor: "rgba(var(--border), 0.8)" }} />
-                    <svg className="absolute w-3 h-3 text-white pointer-events-none opacity-0 peer-checked:opacity-100 transition-opacity duration-300" viewBox="0 0 14 10" fill="none">
-                      <path d="M1 5L5 9L13 1" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+                    <div
+                      className="w-5 h-5 rounded border-2 transition-all duration-300 peer-checked:bg-blue-600 peer-checked:border-blue-600 group-hover:border-blue-500"
+                      style={{ borderColor: "rgba(var(--border), 0.8)" }}
+                    />
+                    <svg
+                      className="absolute w-3 h-3 text-white pointer-events-none opacity-0 peer-checked:opacity-100 transition-opacity duration-300"
+                      viewBox="0 0 14 10"
+                      fill="none"
+                    >
+                      <path
+                        d="M1 5L5 9L13 1"
+                        stroke="currentColor"
+                        strokeWidth="2.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
                     </svg>
                   </div>
-                  <span className="text-sm font-semibold transition-colors duration-300 group-hover:text-[rgb(var(--text-primary))]" style={{ color: "rgb(var(--text-secondary))" }}>
+                  <span
+                    className="text-sm font-semibold transition-colors duration-300 group-hover:text-[rgb(var(--text-primary))]"
+                    style={{ color: "rgb(var(--text-secondary))" }}
+                  >
                     ຈົດຈຳຊື່ຜູ້ໃຊ້ໃນອຸປະກອນນີ້
                   </span>
                 </label>
@@ -502,9 +593,24 @@ export default function SignInView() {
                 }}
               >
                 {loading ? (
-                  <svg className="w-5 h-5 animate-spin" viewBox="0 0 24 24" fill="none">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" />
+                  <svg
+                    className="w-5 h-5 animate-spin"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                  >
+                    <circle
+                      className="opacity-25"
+                      cx="12"
+                      cy="12"
+                      r="10"
+                      stroke="currentColor"
+                      strokeWidth="4"
+                    />
+                    <path
+                      className="opacity-75"
+                      fill="currentColor"
+                      d="M4 12a8 8 0 018-8v8z"
+                    />
                   </svg>
                 ) : (
                   <>
@@ -514,7 +620,6 @@ export default function SignInView() {
                 )}
               </button>
             </form>
-
           </div>
         </div>
       </div>

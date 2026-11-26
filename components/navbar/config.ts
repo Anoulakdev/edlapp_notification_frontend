@@ -324,11 +324,13 @@ const ROLE_8_NAV_ITEMS: NavItem[] = [
 ];
 
 const ROLE_9_NAV_ITEMS: NavItem[] = [
+  { label: "Dashboard ການຊຳລະ", href: "/dashpayment", icon: BarChart3 },
   { label: "ລາຍການຊຳລະເງິນ", href: "/payment", icon: CreditCard },
   { label: "ກວດສອບຂໍ້ມູນ BS", href: "/bs", icon: FileSpreadsheet },
 ];
 
 const ROLE_10_NAV_ITEMS: NavItem[] = [
+  { label: "Dashboard ການຊຳລະ", href: "/dashpayment", icon: BarChart3 },
   { label: "ລາຍການຊຳລະເງິນ", href: "/payment", icon: CreditCard },
   { label: "ກວດສອບຂໍ້ມູນ BS", href: "/bs", icon: FileSpreadsheet },
 ];

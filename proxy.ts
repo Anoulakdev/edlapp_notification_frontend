@@ -126,8 +126,8 @@ const ROLE_ALLOWED_ROUTES: Record<number, string[]> = {
     "/equipmentreport",
   ],
   8: ["/activity"],
-  9: ["/payment", "/bs"],
-  10: ["/payment", "/bs"],
+  9: ["/dashpayment", "/payment", "/bs"],
+  10: ["/dashpayment", "/payment", "/bs"],
   11: ["/userapp"],
 };
 
@@ -140,8 +140,8 @@ const ROLE_DEFAULT_PAGES: Record<number, string> = {
   5: "/dashboard",
   6: "/dashboard",
   8: "/activity",
-  9: "/payment",
-  10: "/payment",
+  9: "/dashpayment",
+  10: "/dashpayment",
   11: "/userapp",
 };
 
@@ -176,6 +176,7 @@ const GUARDED_ROUTES_SET = new Set([
   "/typerepair",
   "/topic",
   "/messageauto",
+  "/dashpayment",
   "/payment",
   "/turnoffreport",
   "/emergencyreport",

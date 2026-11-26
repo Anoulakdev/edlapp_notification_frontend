@@ -37,3 +37,39 @@ export interface PaymentApiResponse {
   totalPages: number;
   totalAmount?: number;
 }
+
+export interface DailySummaryItem {
+  date: string;
+  displayDate: string;
+  day: number;
+  month: number;
+  year: number;
+  totalAmount: number;
+  transactionCount: number;
+}
+
+export interface DayChartPaymentResponse {
+  branchId?: number | null;
+  paymentDateFrom: string;
+  paymentDateTo: string;
+  totalAmount: number;
+  totalTransactions: number;
+  dailySummary: DailySummaryItem[];
+  items?: DailySummaryItem[];
+}
+
+export interface MonthlySummaryItem {
+  month: number;
+  monthName: string;
+  year: number;
+  totalAmount: number;
+  transactionCount: number;
+}
+
+export interface MonthChartPaymentResponse {
+  branchId?: number | null;
+  year: number;
+  totalAmount: number;
+  totalTransactions: number;
+  monthlySummary: MonthlySummaryItem[];
+}
