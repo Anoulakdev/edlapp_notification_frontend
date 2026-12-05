@@ -376,7 +376,7 @@ export function RepairDistrictManagement() {
 
   return (
     <div
-      className="max-w-screen-2xl mx-auto px-4 md:px-6 py-8"
+      className="w-full px-4 md:px-6 py-8"
       style={{ fontFamily: "'Noto Sans Lao', sans-serif" }}
     >
       {/* Header */}

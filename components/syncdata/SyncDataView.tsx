@@ -69,7 +69,7 @@ export default function SyncDataView() {
   };
 
   return (
-    <div className="max-w-screen-xl mx-auto px-4 md:px-6 py-8">
+    <div className="w-full px-4 md:px-6 py-8">
       <style>{`
         @keyframes indeterminate {
           0% { transform: translateX(-100%); }

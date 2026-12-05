@@ -687,7 +687,7 @@ export function EquipmentReportManagement() {
 
   return (
     <div
-      className="max-w-screen-2xl mx-auto px-4 md:px-6 py-6 font-sans text-slate-800 dark:text-slate-100 space-y-3.5 print:bg-white print:p-0"
+      className="w-full px-4 md:px-6 py-6 font-sans text-slate-800 dark:text-slate-100 space-y-3.5 print:bg-white print:p-0"
       style={{ fontFamily: "'Noto Sans Lao', sans-serif" }}
     >
       {/* Filter Card — Exactly matching ProblemReportManagement structure */}

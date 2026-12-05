@@ -73,3 +73,19 @@ export interface MonthChartPaymentResponse {
   totalTransactions: number;
   monthlySummary: MonthlySummaryItem[];
 }
+
+export interface BranchSummaryItem {
+  provinceId: number;
+  branchId: number;
+  branchName: string;
+  branchCode: string | null;
+  totalAmount: number;
+  transactionCount: number;
+}
+
+export interface BranchChartPaymentResponse {
+  date: string;
+  totalAmount: number;
+  totalTransactions: number;
+  branchSummary: BranchSummaryItem[];
+}

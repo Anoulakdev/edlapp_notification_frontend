@@ -156,7 +156,7 @@ export default function FcmTokenView() {
   const avatarInitial = userName.charAt(0).toUpperCase() || "U";
 
   return (
-    <div className="max-w-screen-2xl mx-auto px-4 md:px-6 py-8">
+    <div className="w-full px-4 md:px-6 py-8">
       {/* Back button and title */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
         <div className="flex items-center gap-3">

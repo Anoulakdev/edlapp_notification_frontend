@@ -26,7 +26,7 @@ export function UIElementsView() {
   };
 
   return (
-    <div className="max-w-screen-2xl mx-auto px-4 md:px-6 py-8 space-y-12 pb-24">
+    <div className="w-full px-4 md:px-6 py-8 space-y-12 pb-24">
       <div className="mb-10">
         <h1 className="text-3xl font-bold mb-2" style={{ color: "rgb(var(--text-primary))", fontFamily: "var(--font-display)" }}>
           UI Elements

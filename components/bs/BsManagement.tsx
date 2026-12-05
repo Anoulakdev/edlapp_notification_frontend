@@ -234,7 +234,7 @@ export function BsManagement() {
 
   return (
     <div
-      className="max-w-screen-2xl mx-auto px-3.5 sm:px-6 py-4 sm:py-5 space-y-3.5 sm:space-y-4"
+      className="w-full px-3.5 sm:px-6 py-4 sm:py-5 space-y-3.5 sm:space-y-4"
       style={{ fontFamily: "'Noto Sans Lao', sans-serif" }}
     >
       {/* Header & Title */}

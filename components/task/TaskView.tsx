@@ -127,7 +127,7 @@ export function TaskView() {
   };
 
   return (
-    <div className="p-6 sm:p-10 max-w-[1600px] mx-auto space-y-8 pb-24 min-h-screen">
+    <div className="p-6 sm:p-10 w-full space-y-8 pb-24 min-h-screen">
       
       {/* Header Section */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">

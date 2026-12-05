@@ -22,7 +22,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="min-h-screen flex relative z-0">
+    <div className="min-h-screen w-full flex relative z-0">
       {/* Realtime User Presence Tracker */}
       <UserPresenceTracker />
 
@@ -37,7 +37,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       {/* Main content viewport */}
       <div
         className={cn(
-          "flex-1 flex flex-col min-w-0 transition-all duration-300",
+          "flex-1 flex flex-col min-w-0 w-full transition-all duration-300",
           sidebarCollapsed ? "lg:pl-[76px]" : "lg:pl-[260px]"
         )}
       >
@@ -45,7 +45,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         <Header onMenuClick={() => setSidebarOpen((prev) => !prev)} sidebarOpen={sidebarOpen} />
 
         {/* Dynamic page content */}
-        <main className="flex-1 min-w-0">
+        <main className="flex-1 w-full min-w-0">
           {children}
         </main>
       </div>

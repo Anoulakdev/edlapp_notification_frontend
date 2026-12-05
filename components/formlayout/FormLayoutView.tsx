@@ -306,7 +306,7 @@ export default function FormLayoutView() {
   };
 
   return (
-    <div className="max-w-screen-2xl mx-auto px-4 md:px-6 py-8">
+    <div className="w-full px-4 md:px-6 py-8">
       {/* Header */}
       <div className="flex items-start justify-between mb-8 gap-4 flex-wrap">
         <div>

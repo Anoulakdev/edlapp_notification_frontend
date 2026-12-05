@@ -294,7 +294,7 @@ export function DashboardView() {
   const isDistrictLocked = currentUser?.roleId === 6;
 
   return (
-    <div className="max-w-screen-2xl mx-auto px-4 md:px-6 py-6">
+    <div className="w-full px-4 md:px-6 py-6">
       {/* Top Banner & Header */}
       <div className="mb-4">
         <h1
